@@ -1,0 +1,651 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Authentication & Authorization
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @relation(fields: [roleId], references: [id])
+  roleId    String
+  isActive  Boolean  @default(true)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  auditLogs  AuditLog[]
+}
+
+model Role {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  description String?
+  permissions Permission[]  @relation("RolePermissions")
+  adminUsers  AdminUser[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Permission {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  resource  String
+  action    String
+  roles     Role[]   @relation("RolePermissions")
+  createdAt DateTime @default(now())
+}
+
+// Platforms
+model Platform {
+  id            String            @id @default(cuid())
+  name          String            @unique
+  slug          String            @unique
+  logo          String?
+  description   String?
+  affiliateUrl  String?
+  isActive      Boolean           @default(true)
+  displayOrder  Int               @default(0)
+  
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  
+  // Banners
+  desktopBanner  String?
+  mobileBanner   String?
+  
+  // Layout
+  layoutConfig   Json?
+  
+  categories     PlatformCategory[]
+  products       Product[]
+  pages          Page[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Categories & Subcategories
+model Category {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  description String?
+  image       String?
+  desktopBanner String?
+  mobileBanner  String?
+  isActive    Boolean           @default(true)
+  displayOrder Int               @default(0)
+  parentId    String?
+  parent      Category?         @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[]        @relation("CategoryHierarchy")
+  
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  
+  // Layout
+  layoutConfig   Json?
+  
+  platformCategories PlatformCategory[]
+  productCategories  ProductCategory[]
+  pages            Page[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PlatformCategory {
+  id         String   @id @default(cuid())
+  platformId String
+  platform   Platform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  isActive   Boolean  @default(true)
+  displayOrder Int    @default(0)
+  
+  @@unique([platformId, categoryId])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Products
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  sku           String?  @unique
+  affiliateUrl  String
+  originalUrl   String?
+  
+  // Pricing
+  originalPrice Decimal?
+  currentPrice  Decimal?
+  currency      String  @default("INR")
+  discount      Int?
+  
+  // Product details
+  shortDescription  String?
+  fullDescription   String?
+  highlights        Json
+  specifications    Json?
+  
+  // Variants
+  availableSizes    Json
+  availableColors   Json
+  
+  // Status
+  isFeatured        Boolean  @default(false)
+  isTrending        Boolean  @default(false)
+  isBestDeal        Boolean  @default(false)
+  isNewArrival      Boolean  @default(false)
+  displayPriority   Int      @default(0)
+  status            ProductStatus @default(DRAFT)
+  
+  // Relationships
+  platformId   String
+  platform     Platform @relation(fields: [platformId], references: [id])
+  
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  ogImage        String?
+  
+  // Custom CTA
+  customCtaText   String?
+  
+  // Timestamps
+  priceUpdatedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  images          ProductImage[]
+  categories      ProductCategory[]
+  variants        ProductVariant[]
+  collectionProducts CollectionProduct[]
+  inspirationProducts InspirationProduct[]
+  affiliateLinks   AffiliateLink[]
+  affiliateClicks  AffiliateClick[]
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String?
+  isMain    Boolean  @default(false)
+  order     Int      @default(0)
+  
+  createdAt DateTime @default(now())
+}
+
+model ProductCategory {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  isPrimary  Boolean  @default(false)
+  
+  @@unique([productId, categoryId])
+  createdAt DateTime @default(now())
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String?
+  color     String?
+  sku       String?
+  stock     Int?
+  price     Decimal?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Collections
+model Collection {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  image       String?
+  isActive    Boolean  @default(true)
+  displayOrder Int     @default(0)
+  
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  
+  products    CollectionProduct[]
+  pages       Page[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CollectionProduct {
+  id           String   @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order        Int       @default(0)
+  
+  @@unique([collectionId, productId])
+  createdAt DateTime @default(now())
+}
+
+// Pinterest Inspiration
+model InspirationPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String?
+  sourceUrl   String?
+  isActive    Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  displayOrder Int     @default(0)
+  
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  
+  images           InspirationImage[]
+  collection       InspirationCollection? @relation(fields: [collectionId], references: [id])
+  collectionId     String?
+  products         InspirationProduct[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model InspirationImage {
+  id                String   @id @default(cuid())
+  inspirationPostId String
+  inspirationPost   InspirationPost @relation(fields: [inspirationPostId], references: [id], onDelete: Cascade)
+  url               String
+  altText           String?
+  order             Int      @default(0)
+  
+  createdAt DateTime @default(now())
+}
+
+model InspirationCollection {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  image       String?
+  isActive    Boolean  @default(true)
+  displayOrder Int     @default(0)
+  
+  posts       InspirationPost[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model InspirationProduct {
+  id                String   @id @default(cuid())
+  inspirationPostId String
+  inspirationPost   InspirationPost @relation(fields: [inspirationPostId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customMerchantUrl String?
+  
+  @@unique([inspirationPostId, productId])
+  createdAt DateTime @default(now())
+}
+
+// CMS Pages
+model Page {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  title       String
+  description String?
+  content     String?
+  
+  // Banners
+  desktopBanner String?
+  mobileBanner  String?
+  
+  // Layout
+  layoutConfig  Json?
+  sections      Json?
+  
+  // Status
+  status        PageStatus @default(DRAFT)
+  isCustom      Boolean   @default(false)
+  
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  
+  // Relationships
+  template   PageTemplate? @relation(fields: [templateId], references: [id])
+  templateId String?
+  platform   Platform?     @relation(fields: [platformId], references: [id])
+  platformId String?
+  category   Category?     @relation(fields: [categoryId], references: [id])
+  categoryId String?
+  collection Collection?   @relation(fields: [collectionId], references: [id])
+  collectionId String?
+  
+  revisions  PageRevision[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model PageTemplate {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  type        String
+  layout      Json
+  isDefault   Boolean  @default(false)
+  
+  pages       Page[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PageRevision {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  content   Json
+  comment   String?
+  createdAt DateTime @default(now())
+  
+  @@index([pageId, createdAt])
+}
+
+// Banners
+model Banner {
+  id          String   @id @default(cuid())
+  name        String
+  image       String
+  mobileImage String?
+  title       String?
+  subtitle    String?
+  link        String?
+  isActive    Boolean  @default(true)
+  displayOrder Int     @default(0)
+  location    String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Media Library
+model MediaAsset {
+  id          String   @id @default(cuid())
+  name        String
+  url         String
+  type        String
+  size        Int
+  width       Int?
+  height      Int?
+  altText     String?
+  folder      String?
+  
+  createdAt DateTime @default(now())
+}
+
+// Theme Settings
+model ThemeSettings {
+  id            String   @id @default(cuid())
+  name          String
+  isDefault     Boolean  @default(false)
+  isActive      Boolean  @default(false)
+  
+  // Colors
+  primaryColor      String @default("#233D35")
+  secondaryColor    String @default("#E8D5CF")
+  accentColor       String @default("#C5A46D")
+  backgroundColor   String @default("#F8F5F0")
+  cardBackground    String @default("#FFFFFF")
+  textColor         String @default("#252525")
+  headingColor      String @default("#252525")
+  headerBackground  String @default("#FFFFFF")
+  footerBackground  String @default("#233D35")
+  
+  // Typography
+  headingFont       String @default("Playfair Display")
+  bodyFont          String @default("Inter")
+  
+  // Spacing
+  sectionSpacing    Int    @default(80)
+  containerWidth    Int    @default(1200)
+  
+  // Radius
+  buttonRadius      Int    @default(8)
+  cardRadius        Int    @default(12)
+  
+  // Shadows
+  cardShadow        String @default("0 2px 8px rgba(0,0,0,0.08)")
+  
+  // Product Grid
+  mobileColumns     Int    @default(2)
+  tabletColumns     Int    @default(3)
+  desktopColumns    Int    @default(4)
+  
+  // Image Aspect Ratio
+  imageAspectRatio  String @default("1:1")
+  
+  // Animations
+  enableAnimations  Boolean @default(true)
+  
+  revisions   ThemeRevision[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ThemeRevision {
+  id         String   @id @default(cuid())
+  themeId    String
+  theme      ThemeSettings @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  config     Json
+  comment    String?
+  createdAt DateTime @default(now())
+}
+
+// Site Settings
+model SiteSettings {
+  id                String   @id @default(cuid())
+  websiteName       String   @default("Affiliate Marketplace")
+  websiteTagline    String?
+  logo              String?
+  favicon           String?
+  contactEmail      String?
+  contactPhone      String?
+  
+  // Social Media
+  facebookUrl       String?
+  twitterUrl        String?
+  instagramUrl      String?
+  pinterestUrl      String?
+  youtubeUrl        String?
+  
+  // Defaults
+  defaultCurrency   String   @default("INR")
+  defaultLanguage   String   @default("en")
+  
+  // Affiliate Disclosure
+  affiliateDisclosure String?
+  
+  // Announcement Bar
+  announcementText   String?
+  announcementLink   String?
+  showAnnouncement   Boolean  @default(false)
+  
+  // Features
+  showNewsletter     Boolean  @default(true)
+  maintenanceMode    Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Navigation
+model NavigationMenu {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  location    String
+  items       NavigationItem[]
+  isActive    Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NavigationItem {
+  id       String   @id @default(cuid())
+  menuId   String
+  menu     NavigationMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  label    String
+  link     String
+  order    Int      @default(0)
+  parentId String?
+  parent   NavigationItem? @relation("NavigationHierarchy", fields: [parentId], references: [id])
+  children NavigationItem[] @relation("NavigationHierarchy")
+  isNewTab Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+}
+
+// Footer
+model FooterSettings {
+  id          String   @id @default(cuid())
+  logo        String?
+  description String?
+  columns     Json
+  socialLinks Json
+  showAffiliateDisclosure Boolean @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// SEO Settings
+model SeoSettings {
+  id                 String   @id @default(cuid())
+  googleAnalyticsId  String?
+  googleSearchConsole String?
+  robotsTxt          String?
+  sitemapEnabled     Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Affiliate Links
+model AffiliateLink {
+  id          String   @id @default(cuid())
+  platform    String
+  url         String
+  trackingId  String?
+  isActive    Boolean  @default(true)
+  
+  products    Product[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Affiliate Clicks
+model AffiliateClick {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  clickedAt DateTime @default(now())
+  userAgent String?
+  ipAddress String?
+  
+  @@index([productId, clickedAt])
+}
+
+// Contact Enquiries
+model ContactEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+}
+
+// Newsletter Subscribers
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+}
+
+// Redirects
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  statusCode Int     @default(301)
+  isActive   Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Audit Logs
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id])
+  action    String
+  resource  String
+  resourceId String?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  
+  @@index([userId, createdAt])
+  @@index([resource, createdAt])
+}

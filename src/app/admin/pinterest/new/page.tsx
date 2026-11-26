@@ -1,0 +1,373 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Save, ArrowLeft, Plus, X } from 'lucide-react';
+import Link from 'next/link';
+import ImageUploader from '@/components/admin/ImageUploader';
+
+export default function NewPinterestPostPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [collections, setCollections] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [images, setImages] = useState<Array<{ url: string; altText: string }>>([]);
+  const [imageInput, setImageInput] = useState('');
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+
+  const [formData, setFormData] = useState({
+    title: '',
+    slug: '',
+    description: '',
+    sourceUrl: '',
+    collectionId: '',
+    isActive: true,
+    isFeatured: false,
+    displayOrder: 0,
+  });
+
+  useEffect(() => {
+    fetchCollections();
+    fetchProducts();
+  }, []);
+
+  async function fetchCollections() {
+    try {
+      const response = await fetch('/api/admin/pinterest/collections');
+      const data = await response.json();
+      setCollections(data);
+    } catch (error) {
+      console.error('Failed to fetch collections:', error);
+    }
+
+  };
+
+  async function fetchProducts() {
+    try {
+      const response = await fetch('/api/admin/products');
+      const data = await response.json();
+      setProducts(data.filter((p: any) => p.status === 'PUBLISHED'));
+    } catch (error) {
+      console.error('Failed to fetch products:', error);
+    }
+
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const payload = {
+        ...formData,
+        displayOrder: Number(formData.displayOrder),
+        images,
+        productIds: selectedProducts,
+      };
+
+      const response = await fetch('/api/admin/pinterest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        router.push('/admin/pinterest');
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to create post');
+      }
+    } catch (error) {
+      console.error('Failed to create post:', error);
+      alert('Failed to create post');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value, type } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        type === 'checkbox'
+          ? (e.target as HTMLInputElement).checked
+          : type === 'number'
+          ? Number(value)
+          : value,
+    }));
+  };
+
+  const addImage = () => {
+    if (imageInput.trim()) {
+      setImages([...images, { url: imageInput, altText: '' }]);
+      setImageInput('');
+    }
+  };
+
+  const removeImage = (index: number) => {
+    setImages(images.filter((_, i) => i !== index));
+  };
+
+  const toggleProduct = (productId: string) => {
+    setSelectedProducts((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+  };
+
+  const generateSlug = () => {
+    const slug = formData.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    setFormData((prev) => ({ ...prev, slug }));
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-4">
+          <Link
+            href="/admin/pinterest"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <h1 className="text-3xl font-bold text-gray-900">Add Inspiration Post</h1>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="max-w-4xl">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-6">
+          {/* Basic Information */}
+          <div className="border-b border-gray-200 pb-6">
+            <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Title *
+                </label>
+                <input
+                  type="text"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  onBlur={generateSlug}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Slug *
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    name="slug"
+                    value={formData.slug}
+                    onChange={handleChange}
+                    required
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={generateSlug}
+                    className="px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm"
+                  >
+                    Auto
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Description
+              </label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                rows={3}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Source URL
+              </label>
+              <input
+                type="url"
+                name="sourceUrl"
+                value={formData.sourceUrl}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Images */}
+          <div className="border-b border-gray-200 pb-6">
+            <h3 className="text-lg font-semibold mb-4">Images</h3>
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={imageInput}
+                  onChange={(e) => setImageInput(e.target.value)}
+                  placeholder="Enter image URL"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={addImage}
+                  className="px-4 py-2 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              <ImageUploader folder="pinterest" onUploaded={(url) => setImages([...images, { url, altText: '' }])} label="Add inspiration image" />
+
+              {images.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {images.map((image, index) => (
+                    <div key={index} className="relative group">
+                      <img
+                        src={image.url}
+                        alt={`Image ${index + 1}`}
+                        className="w-full aspect-square object-cover rounded-lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Collection */}
+          <div className="border-b border-gray-200 pb-6">
+            <h3 className="text-lg font-semibold mb-4">Collection</h3>
+            <select
+              name="collectionId"
+              value={formData.collectionId}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+            >
+              <option value="">No Collection</option>
+              {collections.map((collection) => (
+                <option key={collection.id} value={collection.id}>
+                  {collection.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Associated Products */}
+          <div className="border-b border-gray-200 pb-6">
+            <h3 className="text-lg font-semibold mb-4">Associated Products</h3>
+            <div className="max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-4">
+              {products.length > 0 ? (
+                <div className="space-y-2">
+                  {products.map((product) => (
+                    <label
+                      key={product.id}
+                      className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedProducts.includes(product.id)}
+                        onChange={() => toggleProduct(product.id)}
+                        className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                      />
+                      <span className="text-sm">{product.name}</span>
+                      <span className="text-xs text-gray-500 ml-auto">
+                        {product.platform.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">No products available</p>
+              )}
+            </div>
+          </div>
+
+          {/* Status */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Status
+              </label>
+              <select
+                name="isActive"
+                value={formData.isActive.toString()}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              >
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 mt-6">
+                <input
+                  type="checkbox"
+                  name="isFeatured"
+                  checked={formData.isFeatured}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                />
+                <span className="text-sm font-medium text-gray-700">Featured</span>
+              </label>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Display Order
+              </label>
+              <input
+                type="number"
+                name="displayOrder"
+                value={formData.displayOrder}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-4 mt-6">
+          <Link
+            href="/admin/pinterest"
+            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex items-center gap-2 bg-[#233D35] text-white px-6 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            {loading ? 'Saving...' : 'Save Post'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
