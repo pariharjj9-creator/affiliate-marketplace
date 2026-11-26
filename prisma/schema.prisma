@@ -107,6 +107,9 @@ model Category {
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@index([isActive])
 }
 
 model PlatformCategory {
@@ -181,6 +184,15 @@ model Product {
   inspirationProducts InspirationProduct[]
   affiliateLinks   AffiliateLink[]
   affiliateClicks  AffiliateClick[]
+
+  @@index([status])
+  @@index([platformId])
+  @@index([status, isFeatured])
+  @@index([status, isTrending])
+  @@index([status, isBestDeal])
+  @@index([status, isNewArrival])
+  @@index([createdAt])
+  @@index([displayPriority])
 }
 
 enum ProductStatus {

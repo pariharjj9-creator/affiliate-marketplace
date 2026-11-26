@@ -107,11 +107,17 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
 
+  const isLoginPage = pathname === '/admin/login';
+
   useEffect(() => {
-    if (status === 'unauthenticated') {
+    if (!isLoginPage && status === 'unauthenticated') {
       router.push('/admin/login');
     }
-  }, [status, router]);
+  }, [status, router, isLoginPage]);
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
 
   if (status === 'loading') {
     return (
