@@ -20,10 +20,6 @@ export default function CategoriesPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
   async function fetchCategories() {
     try {
       const response = await fetch('/api/admin/categories');
@@ -34,8 +30,11 @@ export default function CategoriesPage() {
     } finally {
       setLoading(false);
     }
-
   };
+
+  useEffect(() => {
+    void Promise.resolve().then(fetchCategories);
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this category?')) return;
@@ -62,7 +61,7 @@ export default function CategoriesPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -73,7 +72,7 @@ export default function CategoriesPage() {
         <h1 className="text-3xl font-bold text-gray-900">Categories</h1>
         <Link
           href="/admin/categories/new"
-          className="flex items-center gap-2 bg-[#233D35] text-white px-4 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors"
+          className="flex items-center gap-2 bg-[#252525] text-white px-4 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Category
@@ -89,7 +88,7 @@ export default function CategoriesPage() {
               placeholder="Search categories..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
             />
           </div>
         </div>
@@ -154,7 +153,7 @@ export default function CategoriesPage() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/categories/${category.id}`}
-                        className="p-2 text-gray-600 hover:text-[#233D35] hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 text-gray-600 hover:text-[#252525] hover:bg-gray-100 rounded-lg transition-colors"
                       >
                         <Edit className="w-4 h-4" />
                       </Link>

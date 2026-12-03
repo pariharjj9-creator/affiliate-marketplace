@@ -3,7 +3,6 @@ import Footer from '@/components/Footer';
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 import { Heart } from 'lucide-react';
-import Link from 'next/link';
 import MasonryGrid from '@/components/MasonryGrid';
 
 async function getCollectionData(slug: string) {
@@ -69,7 +68,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   // Convert posts to match MasonryGrid expected type
   const formattedPosts = collection.posts.map((post) => ({
     ...post,
-    products: post.products.map((p: any) => ({
+    products: post.products.map((p: (typeof collection.posts)[number]['products'][number]) => ({
       product: {
         ...p.product,
         currentPrice: p.product.currentPrice ? Number(p.product.currentPrice) : null,
@@ -79,15 +78,15 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   }));
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#E8D5CF] to-[#D5C5BF] text-gray-900 py-16">
+      <section className="bg-gradient-to-br from-[#E9DED2] to-[#D5C5BF] text-gray-900 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-4">
-            <Heart className="w-8 h-8 text-[#233D35]" />
-            <h1 className="text-4xl font-bold font-serif text-[#233D35]">
+            <Heart className="w-8 h-8 text-[#252525]" />
+            <h1 className="text-4xl font-bold font-serif text-[#252525]">
               {collection.name}
             </h1>
           </div>

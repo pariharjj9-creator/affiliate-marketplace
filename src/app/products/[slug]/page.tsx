@@ -2,12 +2,16 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
-import { ShoppingBag, Heart, Share2, Check, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import ImageGallery from '@/components/ImageGallery';
 import WishlistButton from '@/components/WishlistButton';
 import ProductCard from '@/components/ProductCard';
+import ProductShareButtons from '@/components/ProductShareButtons';
+import TrackProductView from '@/components/TrackProductView';
+import RecentlyViewedRail from '@/components/RecentlyViewedRail';
 import { isDemoProduct } from '@/lib/utils';
+import AppImage from '@/components/AppImage';
 
 async function getProductData(slug: string) {
   const product = await prisma.product.findUnique({
@@ -55,7 +59,18 @@ async function getProductData(slug: string) {
     take: 8,
   });
 
-  return { product, relatedProducts };
+  // Inspiration pins featuring this product
+  const relatedPins = await prisma.inspirationPost.findMany({
+    where: {
+      isActive: true,
+      products: { some: { productId: product.id } },
+    },
+    include: { images: { orderBy: { order: 'asc' }, take: 1 } },
+    orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }],
+    take: 4,
+  });
+
+  return { product, relatedProducts, relatedPins };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -97,7 +112,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const { product, relatedProducts } = data;
+  const { product, relatedProducts, relatedPins } = data;
+  const productUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/products/${product.slug}`;
   const highlights = Array.isArray(product.highlights) ? product.highlights : [];
   const sizes = Array.isArray(product.availableSizes) ? product.availableSizes : [];
   const colors = Array.isArray(product.availableColors) ? product.availableColors : [];
@@ -110,7 +126,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     '@type': 'Product',
     name: product.name,
     description: product.shortDescription || product.fullDescription || undefined,
-    image: product.images.map((i: any) => i.url.startsWith('http') ? i.url : `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}${i.url}`),
+    image: product.images.map((i) => i.url.startsWith('http') ? i.url : `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}${i.url}`),
     brand: { '@type': 'Brand', name: product.platform.name },
     offers: {
       '@type': 'Offer',
@@ -122,23 +138,55 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     },
   };
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000' },
+      { '@type': 'ListItem', position: 2, name: product.platform.name, item: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/${product.platform.slug}` },
+      { '@type': 'ListItem', position: 3, name: product.name, item: productUrl },
+    ],
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <Header />
+
+      <TrackProductView
+        product={{
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          currentPrice: product.currentPrice ? Number(product.currentPrice) : null,
+          originalPrice: product.originalPrice ? Number(product.originalPrice) : null,
+          platformName: product.platform.name,
+          platformSlug: product.platform.slug,
+          image: product.images[0]?.url || null,
+          affiliateUrl: product.affiliateUrl,
+          isFeatured: product.isFeatured,
+          isTrending: product.isTrending,
+          isBestDeal: product.isBestDeal,
+          isNewArrival: product.isNewArrival,
+        }}
+      />
 
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <nav className="flex items-center gap-2 text-sm text-gray-600">
-            <Link href="/" className="hover:text-[#233D35]">
+            <Link href="/" className="hover:text-[#252525]">
               Home
             </Link>
             <span>/</span>
-            <Link href={`/${product.platform.slug}`} className="hover:text-[#233D35]">
+            <Link href={`/${product.platform.slug}`} className="hover:text-[#252525]">
               {product.platform.name}
             </Link>
             <span>/</span>
@@ -158,7 +206,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div className="space-y-6">
               {/* Platform */}
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-[#233D35]">
+                <span className="text-sm font-medium text-[#252525]">
                   {product.platform.name}
                 </span>
               </div>
@@ -171,7 +219,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {/* Price */}
               <div className="flex items-baseline gap-3">
                 {product.currentPrice && (
-                  <p className="text-3xl font-bold text-[#233D35]">
+                  <p className="text-3xl font-bold text-[#252525]">
                     ₹{String(product.currentPrice)}
                   </p>
                 )}
@@ -197,10 +245,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div>
                   <h3 className="font-semibold mb-3">Available Sizes</h3>
                   <div className="flex flex-wrap gap-2">
-                    {sizes.map((size: any, index: number) => (
+                    {sizes.map((size, index) => (
                       <button
                         key={index}
-                        className="px-4 py-2 border border-gray-300 rounded-lg hover:border-[#233D35] hover:text-[#233D35] transition-colors"
+                        className="px-4 py-2 border border-gray-300 rounded-lg hover:border-[#252525] hover:text-[#252525] transition-colors"
                       >
                         {String(size)}
                       </button>
@@ -214,10 +262,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div>
                   <h3 className="font-semibold mb-3">Available Colors</h3>
                   <div className="flex flex-wrap gap-2">
-                    {colors.map((color: any, index: number) => (
+                    {colors.map((color, index) => (
                       <button
                         key={index}
-                        className="px-4 py-2 border border-gray-300 rounded-lg hover:border-[#233D35] hover:text-[#233D35] transition-colors"
+                        className="px-4 py-2 border border-gray-300 rounded-lg hover:border-[#252525] hover:text-[#252525] transition-colors"
                       >
                         {String(color)}
                       </button>
@@ -231,9 +279,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div>
                   <h3 className="font-semibold mb-3">Key Features</h3>
                   <ul className="space-y-2">
-                    {highlights.map((highlight: any, index: number) => (
+                    {highlights.map((highlight, index) => (
                       <li key={index} className="flex items-start gap-2 text-gray-600">
-                        <Check className="w-5 h-5 text-[#233D35] flex-shrink-0 mt-0.5" />
+                        <Check className="w-5 h-5 text-[#252525] flex-shrink-0 mt-0.5" />
                         <span>{String(highlight)}</span>
                       </li>
                     ))}
@@ -252,7 +300,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     href={product.affiliateUrl}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
-                    className="flex-1 flex items-center justify-center gap-2 bg-[#233D35] text-white py-4 rounded-lg hover:bg-[#1a2e27] transition-colors font-medium"
+                    className="flex-1 flex items-center justify-center gap-2 bg-[#252525] text-white py-4 rounded-lg hover:bg-[#1C1C1C] transition-colors font-medium"
                   >
                     {product.customCtaText || `Shop on ${product.platform.name}`}
                     <ArrowRight className="w-5 h-5" />
@@ -275,24 +323,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     isNewArrival: product.isNewArrival,
                   }}
                 />
-                <button
-                  onClick={() => {
-                    if (navigator.share) {
-                      navigator.share({
-                        title: product.name,
-                        text: product.shortDescription || '',
-                        url: window.location.href,
-                      });
-                    } else {
-                      navigator.clipboard.writeText(window.location.href);
-                      alert('Link copied to clipboard!');
-                    }
-                  }}
-                  className="flex items-center justify-center gap-2 px-6 py-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <Share2 className="w-5 h-5" />
-                  Share
-                </button>
+                <ProductShareButtons
+                  name={product.name}
+                  url={productUrl}
+                  image={product.images[0]?.url}
+                  description={product.shortDescription}
+                />
               </div>
 
               {/* Affiliate Disclosure */}
@@ -323,7 +359,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </h2>
               <div className="bg-white rounded-xl p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {Object.entries(product.specifications).map(([key, value]: [string, any]) => (
+                  {Object.entries(product.specifications).map(([key, value]: [string, unknown]) => (
                     <div key={key} className="border-b border-gray-100 pb-3 last:border-0">
                       <dt className="text-sm font-medium text-gray-500 capitalize">
                         {key.replace(/([A-Z])/g, ' $1').trim()}
@@ -339,6 +375,33 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
         </div>
       </section>
+
+      {/* Related Inspiration Pins */}
+      {relatedPins.length > 0 && (
+        <section className="py-14 bg-[#FAF8F5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-end justify-between mb-6">
+              <h2 className="text-2xl font-bold font-serif text-[#252525]">Shop the Look</h2>
+              <Link href="/pinterest" className="text-sm font-medium text-[#E60023] hover:underline">Discover more</Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {relatedPins.map((pin) => (
+                <Link key={pin.id} href={`/pinterest/${pin.slug}`} className="group">
+                  <div className="aspect-[3/4] bg-[#E9DED2]/40 rounded-2xl overflow-hidden border border-[#E9DED2]/50">
+                    {pin.images[0] && (
+                      <AppImage src={pin.images[0].url} alt={pin.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />
+                    )}
+                  </div>
+                  <h3 className="font-semibold text-sm text-[#252525] mt-2 line-clamp-2 group-hover:text-[#E60023] transition-colors">{pin.title}</h3>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Recently Viewed */}
+      <RecentlyViewedRail title="You May Also Like" />
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (

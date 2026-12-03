@@ -44,9 +44,9 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
     .filter((p) => p.status === 'PUBLISHED');
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-14">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="text-sm text-gray-300 mb-3">
             <Link href="/" className="hover:text-white">Home</Link>
@@ -64,7 +64,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
           {products.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
               {products.map((p) => (
-                <ProductCard key={p.id} product={p as any} />
+                <ProductCard key={p.id} product={p} />
               ))}
             </div>
           ) : (

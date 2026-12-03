@@ -21,9 +21,9 @@ export async function POST(req: NextRequest) {
   if (file.size > MAX_SIZE) return NextResponse.json({ error: 'File too large (max 5MB)' }, { status: 400 });
   if (!ALLOWED_FOLDERS.has(folder)) return NextResponse.json({ error: 'Invalid folder' }, { status: 400 });
   try {
-    const result: any = await uploadImage(file, `affiliate-marketplace/${folder}`);
-    return NextResponse.json({ url: result.secure_url, publicId: result.public_id });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Upload failed' }, { status: 500 });
+    const result = await uploadImage(file, `affiliate-marketplace/${folder}`);
+    return NextResponse.json({ url: result?.secure_url, publicId: result?.public_id });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'Upload failed' }, { status: 500 });
   }
 }

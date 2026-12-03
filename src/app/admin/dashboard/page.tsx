@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import {
   ShoppingBag,
@@ -119,7 +120,7 @@ export default async function AdminDashboard() {
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
-            <a
+            <Link
               key={card.title}
               href={card.link}
               className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow"
@@ -137,7 +138,7 @@ export default async function AdminDashboard() {
                   <Icon className="w-6 h-6 text-white" />
                 </div>
               </div>
-            </a>
+            </Link>
           );
         })}
       </div>
@@ -148,34 +149,34 @@ export default async function AdminDashboard() {
             Quick Actions
           </h2>
           <div className="grid grid-cols-2 gap-4">
-            <a
+            <Link
               href="/admin/products/new"
               className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <ShoppingBag className="w-5 h-5 text-[#233D35]" />
+              <ShoppingBag className="w-5 h-5 text-[#252525]" />
               <span className="font-medium text-gray-900">Add Product</span>
-            </a>
-            <a
+            </Link>
+            <Link
               href="/admin/pages"
               className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Layers className="w-5 h-5 text-[#233D35]" />
+              <Layers className="w-5 h-5 text-[#252525]" />
               <span className="font-medium text-gray-900">Manage Pages</span>
-            </a>
-            <a
+            </Link>
+            <Link
               href="/admin/design/theme"
               className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <TrendingUp className="w-5 h-5 text-[#233D35]" />
+              <TrendingUp className="w-5 h-5 text-[#252525]" />
               <span className="font-medium text-gray-900">Customize Theme</span>
-            </a>
-            <a
+            </Link>
+            <Link
               href="/admin/settings/general"
               className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Users className="w-5 h-5 text-[#233D35]" />
+              <Users className="w-5 h-5 text-[#252525]" />
               <span className="font-medium text-gray-900">Settings</span>
-            </a>
+            </Link>
           </div>
         </div>
 

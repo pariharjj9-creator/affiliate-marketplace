@@ -1,19 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import CrudPage from '@/components/admin/CrudPage';
 
+type CollectionRow = {
+  id: string;
+  name: string;
+  slug: string;
+  posts?: unknown[] | null;
+  isActive: boolean;
+};
+
 export default function PinterestCollectionsPage() {
-  const [posts, setPosts] = useState<any[]>([]);
-
-  useEffect(() => {
-    fetch('/api/admin/pinterest').then((r) => r.json()).then((data) => {
-      setPosts(Array.isArray(data) ? data : data.posts || []);
-    });
-  }, []);
-
   return (
-    <CrudPage
+    <CrudPage<CollectionRow>
       title="Pinterest Collections"
       endpoint="/api/admin/pinterest/collections"
       createLabel="Add Collection"

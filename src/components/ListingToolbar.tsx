@@ -128,8 +128,8 @@ export default function ListingToolbar({
           />
           <aside className="fixed top-0 left-0 h-full w-[85vw] max-w-sm bg-white z-[80] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out]">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-[#233D35] font-serif">
-                Filters {activeCount > 0 && <span className="ml-1 text-sm font-sans font-semibold text-[#C5A46D]">({activeCount})</span>}
+              <h2 className="text-lg font-bold text-[#252525] font-serif">
+                Filters {activeCount > 0 && <span className="ml-1 text-sm font-sans font-semibold text-[#C5A88D]">({activeCount})</span>}
               </h2>
               <button
                 onClick={() => setDrawerOpen(false)}
@@ -152,7 +152,7 @@ export default function ListingToolbar({
                           name="platform"
                           checked={platform === p.slug}
                           onChange={() => setPlatform(platform === p.slug ? '' : p.slug)}
-                          className="accent-[#233D35]"
+                          className="accent-[#252525]"
                         />
                         {p.name}
                       </label>
@@ -163,7 +163,7 @@ export default function ListingToolbar({
                         name="platform"
                         checked={!platform}
                         onChange={() => setPlatform('')}
-                        className="accent-[#233D35]"
+                        className="accent-[#252525]"
                       />
                       All Platforms
                     </label>
@@ -181,7 +181,7 @@ export default function ListingToolbar({
                         name="category"
                         checked={!category}
                         onChange={() => setCategory('')}
-                        className="accent-[#233D35]"
+                        className="accent-[#252525]"
                       />
                       All Categories
                     </label>
@@ -192,7 +192,7 @@ export default function ListingToolbar({
                           name="category"
                           checked={category === c.slug}
                           onChange={() => setCategory(category === c.slug ? '' : c.slug)}
-                          className="accent-[#233D35]"
+                          className="accent-[#252525]"
                         />
                         {c.name}
                       </label>
@@ -210,7 +210,7 @@ export default function ListingToolbar({
                     placeholder="Min"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#233D35]"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#252525]"
                   />
                   <span className="text-gray-400">–</span>
                   <input
@@ -219,7 +219,7 @@ export default function ListingToolbar({
                     placeholder="Max"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#233D35]"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#252525]"
                   />
                 </div>
               </div>
@@ -233,7 +233,7 @@ export default function ListingToolbar({
                         type="checkbox"
                         checked={flags.has(f.value)}
                         onChange={() => toggleFlag(f.value)}
-                        className="accent-[#233D35] w-4 h-4"
+                        className="accent-[#252525] w-4 h-4"
                       />
                       {f.label}
                     </label>
@@ -251,7 +251,7 @@ export default function ListingToolbar({
               </button>
               <button
                 onClick={applyFilters}
-                className="flex-1 px-4 py-2.5 text-sm font-medium bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+                className="flex-1 px-4 py-2.5 text-sm font-medium bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors"
               >
                 Apply Filters
               </button>
@@ -271,12 +271,12 @@ export default function ListingToolbar({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-gray-300 bg-white rounded-lg hover:border-[#233D35] hover:text-[#233D35] transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-gray-300 bg-white rounded-lg hover:border-[#252525] hover:text-[#252525] transition-colors"
           >
             <SlidersHorizontal className="w-4 h-4" />
             Filters
             {activeCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 bg-[#233D35] text-white text-xs rounded-full">{activeCount}</span>
+              <span className="ml-1 px-1.5 py-0.5 bg-[#252525] text-white text-xs rounded-full">{activeCount}</span>
             )}
           </button>
           <div className="relative">
@@ -285,7 +285,7 @@ export default function ListingToolbar({
               value={sort}
               onChange={(e) => applySort(e.target.value)}
               aria-label="Sort products"
-              className="pl-9 pr-8 py-2 text-sm border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#233D35] appearance-none cursor-pointer"
+              className="pl-9 pr-8 py-2 text-sm border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#252525] appearance-none cursor-pointer"
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>

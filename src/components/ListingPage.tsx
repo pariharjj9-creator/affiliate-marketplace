@@ -28,7 +28,7 @@ export default async function ListingPage({
   path,
   title,
   subtitle,
-  heroClass = 'bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white',
+  heroClass = 'bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white',
   icon,
   preset,
   defaultSort,
@@ -67,7 +67,7 @@ export default async function ListingPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       <section className={`${heroClass} py-14`}>
@@ -111,7 +111,7 @@ export default async function ListingPage({
               <p className="text-gray-500 mb-6">Check back soon for new additions.</p>
               <Link
                 href="/products"
-                className="inline-flex items-center px-6 py-3 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors text-sm font-medium"
+                className="inline-flex items-center px-6 py-3 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors text-sm font-medium"
               >
                 Browse all products
               </Link>

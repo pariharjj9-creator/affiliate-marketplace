@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft, Plus, X, GripVertical } from 'lucide-react';
 import Link from 'next/link';
@@ -11,6 +11,7 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  type DragEndEvent,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -25,11 +26,18 @@ interface Section {
   id: string;
   type: string;
   title: string;
-  content: any;
+  content: Record<string, unknown>;
   visible: boolean;
 }
 
-function SortableSection({ section, onToggle, onRemove, onEdit }: any) {
+interface SortableSectionProps {
+  section: Section;
+  onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+  onEdit: (section: Section) => void;
+}
+
+function SortableSection({ section, onToggle, onRemove, onEdit }: SortableSectionProps) {
   const {
     attributes,
     listeners,
@@ -59,13 +67,13 @@ function SortableSection({ section, onToggle, onRemove, onEdit }: any) {
               type="checkbox"
               checked={section.visible}
               onChange={() => onToggle(section.id)}
-              className="w-4 h-4 text-[#233D35] rounded"
+              className="w-4 h-4 text-[#252525] rounded"
             />
             Visible
           </label>
           <button
             onClick={() => onEdit(section)}
-            className="p-2 text-gray-600 hover:text-[#233D35] hover:bg-gray-100 rounded"
+            className="p-2 text-gray-600 hover:text-[#252525] hover:bg-gray-100 rounded"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -109,11 +117,7 @@ export default function EditPagePage({ params }: { params: Promise<{ id: string 
     })
   );
 
-  useEffect(() => {
-    fetchPage();
-  }, [id]);
-
-  async function fetchPage() {
+  const fetchPage = useCallback(async () => {
     try {
       const response = await fetch(`/api/admin/pages/${id}`);
       const data = await response.json();
@@ -138,12 +142,15 @@ export default function EditPagePage({ params }: { params: Promise<{ id: string 
     } finally {
       setLoading(false);
     }
+  }, [id]);
 
-  };
+  useEffect(() => {
+    void Promise.resolve().then(fetchPage);
+  }, [fetchPage]);
 
-  const handleDragEnd = (event: any) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (active.id !== over.id) {
+    if (over && active.id !== over.id) {
       setSections((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
         const newIndex = items.findIndex((item) => item.id === over.id);
@@ -203,7 +210,7 @@ export default function EditPagePage({ params }: { params: Promise<{ id: string 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -343,7 +350,7 @@ export default function EditPagePage({ params }: { params: Promise<{ id: string 
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 bg-[#233D35] text-white px-6 py-2 rounded-lg hover:bg-[#1a2e27] disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#252525] text-white px-6 py-2 rounded-lg hover:bg-[#1C1C1C] disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Page'}

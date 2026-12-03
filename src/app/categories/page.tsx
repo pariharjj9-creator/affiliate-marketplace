@@ -28,11 +28,11 @@ export default async function CategoriesPage() {
   const categories = await getAllCategories();
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-16">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold font-serif mb-2">
             All Categories
@@ -54,11 +54,11 @@ export default async function CategoriesPage() {
                 className="group bg-white rounded-xl p-6 hover:shadow-lg transition-all hover:-translate-y-1"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-[#E8D5CF] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Tag className="w-6 h-6 text-[#233D35]" />
+                  <div className="w-12 h-12 bg-[#E9DED2] rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Tag className="w-6 h-6 text-[#252525]" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 group-hover:text-[#233D35] transition-colors mb-2">
+                    <h3 className="font-semibold text-gray-900 group-hover:text-[#252525] transition-colors mb-2">
                       {category.name}
                     </h3>
                     {category.description && (

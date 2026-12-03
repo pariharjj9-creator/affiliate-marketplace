@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -40,10 +41,10 @@ export async function POST(
         discount: originalProduct.discount,
         shortDescription: originalProduct.shortDescription,
         fullDescription: originalProduct.fullDescription,
-        highlights: originalProduct.highlights as any,
-        specifications: originalProduct.specifications as any,
-        availableSizes: originalProduct.availableSizes as any,
-        availableColors: originalProduct.availableColors as any,
+        highlights: originalProduct.highlights as Prisma.InputJsonValue,
+        specifications: originalProduct.specifications as Prisma.InputJsonValue,
+        availableSizes: originalProduct.availableSizes as Prisma.InputJsonValue,
+        availableColors: originalProduct.availableColors as Prisma.InputJsonValue,
         isFeatured: false,
         isTrending: false,
         isBestDeal: false,

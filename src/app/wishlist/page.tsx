@@ -50,6 +50,7 @@ export default function WishlistPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    void Promise.resolve().then(() => {
     const stored: StoredWishlistItem[] = getWishlist();
     const objects = stored.filter(
       (i): i is WishlistEntry => typeof i === 'object' && i !== null
@@ -72,6 +73,7 @@ export default function WishlistPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+    });
   }, []);
 
   const remove = (id: string) => {
@@ -90,21 +92,21 @@ export default function WishlistPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F5F0] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
-      <section className="bg-gradient-to-br from-[#E8D5CF] to-[#F8F5F0] text-gray-900 py-14">
+      <section className="bg-gradient-to-br from-[#E9DED2] to-[#FAF8F5] text-gray-900 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-3">
-            <Heart className="w-8 h-8 text-[#233D35]" />
-            <h1 className="text-3xl lg:text-4xl font-bold font-serif text-[#233D35]">My Wishlist</h1>
+            <Heart className="w-8 h-8 text-[#252525]" />
+            <h1 className="text-3xl lg:text-4xl font-bold font-serif text-[#252525]">My Wishlist</h1>
           </div>
           <p className="text-gray-700">
             {count} {count === 1 ? 'item' : 'items'} saved
@@ -151,7 +153,7 @@ export default function WishlistPage() {
               </p>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors"
               >
                 Browse Products
               </Link>

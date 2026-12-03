@@ -4,15 +4,31 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import CrudPage from '@/components/admin/CrudPage';
 
+type LegalPageRow = {
+  id: string;
+  name?: string | null;
+  title?: string | null;
+  slug: string;
+  status?: string | null;
+};
+
 const LEGAL_SLUGS = ['privacy-policy', 'terms', 'affiliate-disclosure', 'disclaimer'];
 
+type EnquiryRow = {
+  id: string;
+  name: string;
+  email: string;
+  subject: string | null;
+  isRead: boolean;
+};
+
 export default function LegalPage() {
-  const [pages, setPages] = useState<any[]>([]);
+  const [pages, setPages] = useState<LegalPageRow[]>([]);
 
   useEffect(() => {
     fetch('/api/admin/pages').then((r) => r.json()).then((data) => {
-      const list = Array.isArray(data) ? data : data.pages || [];
-      setPages(list.filter((p: any) => LEGAL_SLUGS.includes(p.slug)));
+      const list: LegalPageRow[] = Array.isArray(data) ? data : data.pages || [];
+      setPages(list.filter((p) => LEGAL_SLUGS.includes(p.slug)));
     });
   }, []);
 
@@ -30,7 +46,7 @@ export default function LegalPage() {
                 <td className="px-4 py-3 text-gray-700">{p.name || p.title}</td>
                 <td className="px-4 py-3 text-gray-500">/{p.slug}</td>
                 <td className="px-4 py-3">{p.status}</td>
-                <td className="px-4 py-3"><Link href={`/admin/pages/${p.id}`} className="text-[#233D35] font-medium hover:underline">Edit</Link></td>
+                <td className="px-4 py-3"><Link href={`/admin/pages/${p.id}`} className="text-[#252525] font-medium hover:underline">Edit</Link></td>
               </tr>
             ))}
             {pages.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-500">No legal pages found</td></tr>}
@@ -38,7 +54,7 @@ export default function LegalPage() {
         </table>
       </div>
       <h2 className="text-lg font-semibold text-gray-900 mb-3">Contact Enquiries</h2>
-      <CrudPage
+      <CrudPage<EnquiryRow>
         title="Enquiries"
         endpoint="/api/admin/enquiries"
         fields={[{ name: 'isRead', label: 'Mark as read', type: 'checkbox' }]}

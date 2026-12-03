@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import AppImage from '@/components/AppImage';
 
 export interface HeroSlide {
   id: string;
@@ -30,7 +31,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
   if (slides.length === 0) return null;
 
   return (
-    <div className="relative w-full overflow-hidden bg-[#233D35]">
+    <div className="relative w-full overflow-hidden bg-[#252525]">
       <div
         className="flex transition-transform duration-700 ease-in-out"
         style={{ transform: `translateX(-${index * 100}%)` }}
@@ -38,13 +39,13 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
         {slides.map((slide) => (
           <div key={slide.id} className="w-full flex-shrink-0 relative">
             {slide.image && (
-              <img
+              <AppImage
                 src={slide.image}
                 alt={slide.title}
                 className="absolute inset-0 w-full h-full object-cover"
-              />
+               fill sizes="100vw" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#233D35]/95 via-[#233D35]/70 to-[#233D35]/30" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#252525]/95 via-[#252525]/70 to-[#252525]/30" />
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
               <div className="max-w-xl">
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-white mb-4">
@@ -56,7 +57,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
                 {slide.link && (
                   <Link
                     href={slide.link}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#C5A46D] text-white rounded-lg hover:bg-[#B0935C] transition-colors font-medium"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#C5A88D] text-white rounded-lg hover:bg-[#A98B6D] transition-colors font-medium"
                   >
                     {slide.ctaText || 'Shop Now'}
                     <ArrowRight className="w-4 h-4" />
@@ -77,7 +78,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
               onClick={() => setIndex(i)}
               aria-label={`Go to slide ${i + 1}`}
               className={`w-2.5 h-2.5 rounded-full transition-all ${
-                i === index ? 'bg-[#C5A46D] w-6' : 'bg-white/50 hover:bg-white/80'
+                i === index ? 'bg-[#C5A88D] w-6' : 'bg-white/50 hover:bg-white/80'
               }`}
             />
           ))}

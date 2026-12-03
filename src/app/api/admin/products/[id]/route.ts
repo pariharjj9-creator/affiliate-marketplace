@@ -127,7 +127,7 @@ export async function PUT(
         seoKeywords,
         ogImage,
         images: {
-          create: (images || []).map((img: any, index: number) => ({
+          create: (images || []).map((img: { url: string; altText?: string | null }, index: number) => ({
             url: img.url,
             altText: img.altText,
             isMain: index === 0,

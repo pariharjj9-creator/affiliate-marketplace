@@ -1,19 +1,34 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft, Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import ImageUploader from '@/components/admin/ImageUploader';
+import PinDiscoveryFields, { HotspotEntry } from '@/components/admin/PinDiscoveryFields';
+import AppImage from '@/components/AppImage';
+
+interface CollectionOption {
+  id: string;
+  name: string;
+}
+
+interface ProductOption {
+  id: string;
+  name: string;
+  status: string;
+  platform?: { name: string } | null;
+}
 
 export default function NewPinterestPostPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [collections, setCollections] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [collections, setCollections] = useState<CollectionOption[]>([]);
+  const [products, setProducts] = useState<ProductOption[]>([]);
   const [images, setImages] = useState<Array<{ url: string; altText: string }>>([]);
   const [imageInput, setImageInput] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [hotspots, setHotspots] = useState<HotspotEntry[]>([]);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -21,17 +36,15 @@ export default function NewPinterestPostPage() {
     description: '',
     sourceUrl: '',
     collectionId: '',
+    pinCategory: '',
+    tags: '',
     isActive: true,
     isFeatured: false,
+    isTrending: false,
     displayOrder: 0,
   });
 
-  useEffect(() => {
-    fetchCollections();
-    fetchProducts();
-  }, []);
-
-  async function fetchCollections() {
+  const fetchCollections = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/pinterest/collections');
       const data = await response.json();
@@ -39,19 +52,24 @@ export default function NewPinterestPostPage() {
     } catch (error) {
       console.error('Failed to fetch collections:', error);
     }
+  }, []);
 
-  };
-
-  async function fetchProducts() {
+  const fetchProducts = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/products');
-      const data = await response.json();
-      setProducts(data.filter((p: any) => p.status === 'PUBLISHED'));
+      const data: ProductOption[] = await response.json();
+      setProducts(data.filter((p) => p.status === 'PUBLISHED'));
     } catch (error) {
       console.error('Failed to fetch products:', error);
     }
+  }, []);
 
-  };
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      fetchCollections();
+      fetchProducts();
+    });
+  }, [fetchCollections, fetchProducts]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,6 +81,10 @@ export default function NewPinterestPostPage() {
         displayOrder: Number(formData.displayOrder),
         images,
         productIds: selectedProducts,
+        pinCategory: formData.pinCategory,
+        tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        hotspots: hotspots.filter((h) => selectedProducts.includes(h.productId)),
+        isTrending: formData.isTrending,
       };
 
       const response = await fetch('/api/admin/pinterest', {
@@ -158,7 +180,7 @@ export default function NewPinterestPostPage() {
                   onChange={handleChange}
                   onBlur={generateSlug}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -173,7 +195,7 @@ export default function NewPinterestPostPage() {
                     value={formData.slug}
                     onChange={handleChange}
                     required
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                   />
                   <button
                     type="button"
@@ -195,7 +217,7 @@ export default function NewPinterestPostPage() {
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
 
@@ -208,7 +230,7 @@ export default function NewPinterestPostPage() {
                 name="sourceUrl"
                 value={formData.sourceUrl}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -223,12 +245,12 @@ export default function NewPinterestPostPage() {
                   value={imageInput}
                   onChange={(e) => setImageInput(e.target.value)}
                   placeholder="Enter image URL"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
                 <button
                   type="button"
                   onClick={addImage}
-                  className="px-4 py-2 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+                  className="px-4 py-2 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -239,11 +261,11 @@ export default function NewPinterestPostPage() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {images.map((image, index) => (
                     <div key={index} className="relative group">
-                      <img
+                      <AppImage
                         src={image.url}
                         alt={`Image ${index + 1}`}
                         className="w-full aspect-square object-cover rounded-lg"
-                      />
+                       fill sizes="100vw" />
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
@@ -265,7 +287,7 @@ export default function NewPinterestPostPage() {
               name="collectionId"
               value={formData.collectionId}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
             >
               <option value="">No Collection</option>
               {collections.map((collection) => (
@@ -291,11 +313,11 @@ export default function NewPinterestPostPage() {
                         type="checkbox"
                         checked={selectedProducts.includes(product.id)}
                         onChange={() => toggleProduct(product.id)}
-                        className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                        className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                       />
                       <span className="text-sm">{product.name}</span>
                       <span className="text-xs text-gray-500 ml-auto">
-                        {product.platform.name}
+                        {product.platform?.name}
                       </span>
                     </label>
                   ))}
@@ -304,6 +326,20 @@ export default function NewPinterestPostPage() {
                 <p className="text-sm text-gray-500">No products available</p>
               )}
             </div>
+          </div>
+
+          {/* Discovery: category, tags, trending, hotspots */}
+          <div className="border-b border-gray-200 pb-6">
+            <h3 className="text-lg font-semibold mb-4">Discovery & Shoppable Pins</h3>
+            <PinDiscoveryFields
+              pinCategory={formData.pinCategory}
+              tags={formData.tags}
+              isTrending={formData.isTrending}
+              hotspots={hotspots}
+              products={products.filter((p) => selectedProducts.includes(p.id))}
+              onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+              onHotspotsChange={setHotspots}
+            />
           </div>
 
           {/* Status */}
@@ -316,7 +352,7 @@ export default function NewPinterestPostPage() {
                 name="isActive"
                 value={formData.isActive.toString()}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               >
                 <option value="true">Active</option>
                 <option value="false">Inactive</option>
@@ -330,7 +366,7 @@ export default function NewPinterestPostPage() {
                   name="isFeatured"
                   checked={formData.isFeatured}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                  className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                 />
                 <span className="text-sm font-medium text-gray-700">Featured</span>
               </label>
@@ -345,7 +381,7 @@ export default function NewPinterestPostPage() {
                 name="displayOrder"
                 value={formData.displayOrder}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -361,7 +397,7 @@ export default function NewPinterestPostPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 bg-[#233D35] text-white px-6 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#252525] text-white px-6 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {loading ? 'Saving...' : 'Save Post'}

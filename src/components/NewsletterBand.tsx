@@ -25,17 +25,17 @@ export default function NewsletterBand({ title = 'Stay in the Loop', subtitle }:
   };
 
   return (
-    <section className="py-14 bg-[#E8D5CF]">
+    <section className="py-14 bg-[#E9DED2]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="w-14 h-14 mx-auto mb-4 bg-[#233D35] rounded-full flex items-center justify-center">
-          <Mail className="w-6 h-6 text-[#C5A46D]" />
+        <div className="w-14 h-14 mx-auto mb-4 bg-[#252525] rounded-full flex items-center justify-center">
+          <Mail className="w-6 h-6 text-[#C5A88D]" />
         </div>
-        <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#233D35] mb-2">{title}</h2>
+        <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525] mb-2">{title}</h2>
         <p className="text-gray-600 mb-6">
           {subtitle || 'Get the latest deals, new arrivals and style inspiration delivered to your inbox.'}
         </p>
         {state === 'done' ? (
-          <div className="inline-flex items-center gap-2 bg-white/70 text-[#233D35] px-6 py-3 rounded-lg font-medium">
+          <div className="inline-flex items-center gap-2 bg-white/70 text-[#252525] px-6 py-3 rounded-lg font-medium">
             <Check className="w-5 h-5" /> Thanks for subscribing!
           </div>
         ) : (
@@ -46,12 +46,12 @@ export default function NewsletterBand({ title = 'Stay in the Loop', subtitle }:
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="flex-1 px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#233D35]"
+              className="flex-1 px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#252525]"
             />
             <button
               type="submit"
               disabled={state === 'loading'}
-              className="px-6 py-3 bg-[#233D35] text-white rounded-lg font-medium hover:bg-[#1a2e27] transition-colors disabled:opacity-50"
+              className="px-6 py-3 bg-[#252525] text-white rounded-lg font-medium hover:bg-[#1C1C1C] transition-colors disabled:opacity-50"
             >
               {state === 'loading' ? 'Subscribing...' : 'Subscribe'}
             </button>

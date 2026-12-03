@@ -11,7 +11,12 @@ cloudinary.config({
   secure: true,
 });
 
-export async function uploadImage(file: File, folder: string = 'affiliate-marketplace') {
+export interface UploadedImage {
+  secure_url?: string;
+  public_id?: string;
+}
+
+export async function uploadImage(file: File, folder: string = 'affiliate-marketplace'): Promise<UploadedImage | undefined> {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
     throw new Error('Cloudinary credentials not configured');
   }

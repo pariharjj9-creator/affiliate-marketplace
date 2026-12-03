@@ -5,27 +5,72 @@ import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import ImageUploader from '@/components/admin/ImageUploader';
+import AppImage from '@/components/AppImage';
+
+interface PlatformRecord {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  logo: string | null;
+  affiliateUrl: string | null;
+  isActive: boolean;
+  displayOrder: number;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  seoKeywords: string | null;
+}
+
+type PlatformForm = {
+  name: string;
+  slug: string;
+  description: string;
+  logo: string;
+  affiliateUrl: string;
+  isActive: boolean;
+  displayOrder: number;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
+};
+
+const EMPTY_FORM: PlatformForm = {
+  name: '', slug: '', description: '', logo: '', affiliateUrl: '',
+  isActive: true, displayOrder: 0, seoTitle: '', seoDescription: '', seoKeywords: '',
+};
 
 export default function EditPlatformPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const [form, setForm] = useState({
-    name: '', slug: '', description: '', logo: '', affiliateUrl: '',
-    isActive: true, displayOrder: 0, seoTitle: '', seoDescription: '', seoKeywords: '',
-  });
+  const [form, setForm] = useState<PlatformForm>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/admin/platforms').then((r) => r.json()).then((list) => {
-      const p = (Array.isArray(list) ? list : list.platforms || []).find((x: any) => x.id === id);
-      if (p) setForm({ ...form, ...p });
+    fetch('/api/admin/platforms').then((r) => r.json()).then((list: PlatformRecord[] | { platforms: PlatformRecord[] }) => {
+      const items = Array.isArray(list) ? list : list.platforms || [];
+      const p = items.find((x) => x.id === id);
+      if (p) {
+        setForm({
+          name: p.name || '',
+          slug: p.slug || '',
+          description: p.description || '',
+          logo: p.logo || '',
+          affiliateUrl: p.affiliateUrl || '',
+          isActive: p.isActive ?? true,
+          displayOrder: p.displayOrder ?? 0,
+          seoTitle: p.seoTitle || '',
+          seoDescription: p.seoDescription || '',
+          seoKeywords: p.seoKeywords || '',
+        });
+      }
       setLoading(false);
     });
   }, [id]);
 
-  const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof PlatformForm>(k: K, v: PlatformForm[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +104,7 @@ export default function EditPlatformPage({ params }: { params: Promise<{ id: str
           <div className="md:col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Logo</label>
             <div className="flex gap-2 items-center">
               <input type="url" value={form.logo} onChange={(e) => set('logo', e.target.value)} placeholder="Logo URL" className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-              {form.logo && <img src={form.logo} alt="" className="h-10 w-10 rounded object-cover" />}
+              {form.logo && <AppImage src={form.logo} alt="" className="h-10 w-10 rounded object-cover"  width={40} height={40} />}
             </div>
             <div className="mt-2"><ImageUploader folder="platforms" onUploaded={(url) => set('logo', url)} label="Upload logo" /></div>
           </div>
@@ -69,10 +114,10 @@ export default function EditPlatformPage({ params }: { params: Promise<{ id: str
             <input type="number" value={form.displayOrder} onChange={(e) => set('displayOrder', Number(e.target.value))} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" /></div>
         </div>
         <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={!!form.isActive} onChange={(e) => set('isActive', e.target.checked)} className="accent-[#233D35]" /> Active
+          <input type="checkbox" checked={!!form.isActive} onChange={(e) => set('isActive', e.target.checked)} className="accent-[#252525]" /> Active
         </label>
       </div>
-      <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-[#233D35] text-white rounded-lg font-medium hover:bg-[#1a2e27] disabled:opacity-50">
+      <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-[#252525] text-white rounded-lg font-medium hover:bg-[#1C1C1C] disabled:opacity-50">
         <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Platform'}
       </button>
     </form>

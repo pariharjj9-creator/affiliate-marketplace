@@ -22,17 +22,17 @@ export default function ProductGridSection({
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 bg-[#F8F5F0]">
+    <section className="py-12 bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-6 gap-4">
           <div>
-            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#233D35]">{title}</h2>
+            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525]">{title}</h2>
             {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
           </div>
           {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#233D35] hover:text-[#C5A46D] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#252525] hover:text-[#C5A88D] transition-colors whitespace-nowrap"
             >
               {viewAllLabel} <ArrowRight className="w-4 h-4" />
             </Link>
@@ -49,7 +49,7 @@ export default function ProductGridSection({
         </div>
         {viewAllHref && (
           <div className="sm:hidden mt-4 text-center">
-            <Link href={viewAllHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#233D35]">
+            <Link href={viewAllHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#252525]">
               {viewAllLabel} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

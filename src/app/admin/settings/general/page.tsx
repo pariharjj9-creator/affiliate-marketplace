@@ -27,10 +27,6 @@ export default function GeneralSettingsPage() {
     maintenanceMode: false,
   });
 
-  useEffect(() => {
-    fetchSettings();
-  }, []);
-
   async function fetchSettings() {
     try {
       const response = await fetch('/api/admin/settings/general');
@@ -43,8 +39,11 @@ export default function GeneralSettingsPage() {
     } finally {
       setLoading(false);
     }
-
   };
+
+  useEffect(() => {
+    void Promise.resolve().then(fetchSettings);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +72,7 @@ export default function GeneralSettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -85,7 +84,7 @@ export default function GeneralSettingsPage() {
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex items-center gap-2 bg-[#233D35] text-white px-4 py-2 rounded-lg hover:bg-[#1a2e27] disabled:opacity-50"
+          className="flex items-center gap-2 bg-[#252525] text-white px-4 py-2 rounded-lg hover:bg-[#1C1C1C] disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Saving...' : 'Save Settings'}
@@ -195,7 +194,7 @@ export default function GeneralSettingsPage() {
                   type="checkbox"
                   checked={settings.showNewsletter}
                   onChange={(e) => setSettings({ ...settings, showNewsletter: e.target.checked })}
-                  className="w-4 h-4 text-[#233D35] rounded"
+                  className="w-4 h-4 text-[#252525] rounded"
                 />
                 <span className="text-sm">Show Newsletter</span>
               </label>
@@ -204,7 +203,7 @@ export default function GeneralSettingsPage() {
                   type="checkbox"
                   checked={settings.maintenanceMode}
                   onChange={(e) => setSettings({ ...settings, maintenanceMode: e.target.checked })}
-                  className="w-4 h-4 text-[#233D35] rounded"
+                  className="w-4 h-4 text-[#252525] rounded"
                 />
                 <span className="text-sm">Maintenance Mode</span>
               </label>
@@ -247,7 +246,7 @@ function PasswordChangeCard() {
         {err && <p className="text-sm text-red-600">{err}</p>}
         <input type="password" required placeholder="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
         <input type="password" required minLength={8} placeholder="New password (min 8 chars)" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-        <button type="submit" disabled={busy} className="px-4 py-2 bg-[#233D35] text-white rounded-lg text-sm font-medium disabled:opacity-50">
+        <button type="submit" disabled={busy} className="px-4 py-2 bg-[#252525] text-white rounded-lg text-sm font-medium disabled:opacity-50">
           {busy ? 'Updating...' : 'Update Password'}
         </button>
       </form>

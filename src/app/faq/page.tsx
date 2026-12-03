@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
+import Link from 'next/link';
 
 export default function FAQPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -52,10 +53,10 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-16">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold font-serif mb-4">Frequently Asked Questions</h1>
           <p className="text-gray-200">Find answers to common questions about our platform</p>
@@ -92,12 +93,12 @@ export default function FAQPage() {
 
           <div className="mt-12 text-center">
             <p className="text-gray-600 mb-4">Still have questions?</p>
-            <a
+            <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors"
             >
               Contact Us
-            </a>
+            </Link>
           </div>
         </div>
       </section>

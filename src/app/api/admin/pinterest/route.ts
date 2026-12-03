@@ -55,7 +55,11 @@ export async function POST(request: NextRequest) {
       collectionId,
       isActive,
       isFeatured,
+      isTrending,
       displayOrder,
+      pinCategory,
+      tags,
+      hotspots,
       images,
       productIds,
     } = body;
@@ -69,9 +73,13 @@ export async function POST(request: NextRequest) {
         collectionId,
         isActive: isActive ?? true,
         isFeatured: isFeatured ?? false,
+        isTrending: isTrending ?? false,
         displayOrder: displayOrder ?? 0,
+        pinCategory: pinCategory || null,
+        tags: Array.isArray(tags) ? tags : undefined,
+        hotspots: Array.isArray(hotspots) ? hotspots : undefined,
         images: {
-          create: (images || []).map((img: any, index: number) => ({
+          create: (images || []).map((img: { url: string; altText?: string | null }, index: number) => ({
             url: img.url,
             altText: img.altText,
             order: index,

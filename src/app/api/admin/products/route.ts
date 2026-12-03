@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ProductStatus, type Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -15,9 +16,9 @@ export async function GET(request: NextRequest) {
     const platform = searchParams.get('platform');
     const category = searchParams.get('category');
 
-    const where: any = {};
+    const where: Prisma.ProductWhereInput = {};
     if (status && status !== 'all') {
-      where.status = status;
+      where.status = status as ProductStatus;
     }
     if (platform) {
       where.platformId = platform;
@@ -130,7 +131,7 @@ export async function POST(request: NextRequest) {
         seoKeywords,
         ogImage,
         images: {
-          create: (images || []).map((img: any, index: number) => ({
+          create: (images || []).map((img: { url: string; altText?: string | null }, index: number) => ({
             url: img.url,
             altText: img.altText,
             isMain: index === 0,

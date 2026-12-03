@@ -3,18 +3,27 @@
 import { useEffect, useState } from 'react';
 import CrudPage from '@/components/admin/CrudPage';
 
+type MediaRow = {
+  id: string;
+  name: string;
+  url: string;
+  type: string;
+  altText: string | null;
+  folder: string | null;
+};
+
 export default function MediaPage() {
   const [folders, setFolders] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch('/api/admin/media').then((r) => r.json()).then((assets) => {
-      setFolders(Array.from(new Set(assets.map((a: any) => a.folder).filter(Boolean))));
+    fetch('/api/admin/media').then((r) => r.json()).then((assets: { folder?: string | null }[]) => {
+      setFolders(Array.from(new Set(assets.map((a) => a.folder).filter((f): f is string => Boolean(f)))));
     });
   }, []);
 
   return (
     <div>
-      <CrudPage
+      <CrudPage<MediaRow>
         title="Media Library"
         endpoint="/api/admin/media"
         createLabel="Add Media URL"
@@ -31,7 +40,7 @@ export default function MediaPage() {
           { key: 'name', label: 'Name' },
           { key: 'type', label: 'Type' },
           { key: 'folder', label: 'Folder', render: (r) => r.folder || '—' },
-          { key: 'url', label: 'URL', render: (r) => <a href={r.url} target="_blank" rel="noreferrer" className="text-[#233D35] hover:underline truncate block max-w-[200px]">{r.url}</a> },
+          { key: 'url', label: 'URL', render: (r) => <a href={r.url} target="_blank" rel="noreferrer" className="text-[#252525] hover:underline truncate block max-w-[200px]">{r.url}</a> },
         ]}
       />
       <p className="mt-4 text-xs text-gray-500">

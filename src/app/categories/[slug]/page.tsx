@@ -91,20 +91,20 @@ export default async function CategoryPage({
   const { category, isSub, parent, products, total, platforms } = data;
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <nav className="flex items-center gap-2 text-sm text-gray-600">
-            <Link href="/" className="hover:text-[#233D35]">Home</Link>
+            <Link href="/" className="hover:text-[#252525]">Home</Link>
             <span>/</span>
-            <Link href="/categories" className="hover:text-[#233D35]">Categories</Link>
+            <Link href="/categories" className="hover:text-[#252525]">Categories</Link>
             {isSub && parent && (
               <>
                 <span>/</span>
-                <Link href={`/categories/${parent.slug}`} className="hover:text-[#233D35]">
+                <Link href={`/categories/${parent.slug}`} className="hover:text-[#252525]">
                   {parent.name}
                 </Link>
               </>
@@ -116,7 +116,7 @@ export default async function CategoryPage({
       </div>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-14">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-3">
             <Tag className="w-7 h-7" />
@@ -138,7 +138,7 @@ export default async function CategoryPage({
                 <Link
                   key={child.id}
                   href={`/categories/${slug}/${child.slug}`}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-[#233D35] hover:text-white transition-colors"
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-[#252525] hover:text-white transition-colors"
                 >
                   {child.name}
                 </Link>

@@ -1,14 +1,37 @@
 import type { Metadata } from 'next';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Suspense } from 'react';
+import MobileNav from '@/components/MobileNav';
+import PageViewTracker from '@/components/PageViewTracker';
+import { Manrope, Playfair_Display } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-inter' });
 const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
 });
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Affiliate Marketplace',
+  url: BASE,
+  logo: `${BASE}/favicon.ico`,
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Affiliate Marketplace',
+  url: BASE,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: `${BASE}/search?q={search_term_string}` },
+    'query-input': 'required name=search_term_string',
+  },
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
@@ -39,8 +62,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased`}>
+      <body className={`${manrope.variable} ${playfair.variable} font-sans antialiased pb-16 lg:pb-0`}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
         {children}
+        <Suspense fallback={null}>
+          <PageViewTracker />
+        </Suspense>
+        <MobileNav />
       </body>
     </html>
   );

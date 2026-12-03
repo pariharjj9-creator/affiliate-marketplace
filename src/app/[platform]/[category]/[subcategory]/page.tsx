@@ -107,18 +107,18 @@ export default async function PlatformSubcategoryPage({
   const { platform, category, subcategory, products, total, siblings } = data;
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <nav className="flex items-center gap-2 text-sm text-gray-600 overflow-x-auto whitespace-nowrap">
-            <Link href="/" className="hover:text-[#233D35]">Home</Link>
+            <Link href="/" className="hover:text-[#252525]">Home</Link>
             <span>/</span>
-            <Link href={`/${platform.slug}`} className="hover:text-[#233D35]">{platform.name}</Link>
+            <Link href={`/${platform.slug}`} className="hover:text-[#252525]">{platform.name}</Link>
             <span>/</span>
-            <Link href={`/${platform.slug}/${category.slug}`} className="hover:text-[#233D35]">
+            <Link href={`/${platform.slug}/${category.slug}`} className="hover:text-[#252525]">
               {category.name}
             </Link>
             <span>/</span>
@@ -128,7 +128,7 @@ export default async function PlatformSubcategoryPage({
       </div>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-12">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl lg:text-4xl font-bold font-serif mb-2">
             {subcategory.name}
@@ -146,7 +146,7 @@ export default async function PlatformSubcategoryPage({
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/${platform.slug}/${category.slug}/${subcategory.slug}`}
-                className="px-4 py-2 bg-[#233D35] text-white rounded-lg text-sm font-medium"
+                className="px-4 py-2 bg-[#252525] text-white rounded-lg text-sm font-medium"
               >
                 {subcategory.name}
               </Link>
@@ -154,7 +154,7 @@ export default async function PlatformSubcategoryPage({
                 <Link
                   key={s.slug}
                   href={`/${platform.slug}/${category.slug}/${s.slug}`}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-[#233D35] hover:text-white transition-colors"
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-[#252525] hover:text-white transition-colors"
                 >
                   {s.name}
                 </Link>
@@ -167,7 +167,7 @@ export default async function PlatformSubcategoryPage({
       {/* Products */}
       <section className="py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold font-serif text-[#233D35] mb-6">
+          <h2 className="text-2xl font-bold font-serif text-[#252525] mb-6">
             All Products
           </h2>
 

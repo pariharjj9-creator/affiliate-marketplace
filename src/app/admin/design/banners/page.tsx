@@ -2,9 +2,18 @@
 
 import CrudPage from '@/components/admin/CrudPage';
 
+type BannerRow = {
+  id: string;
+  name: string;
+  title: string | null;
+  location: string;
+  isActive: boolean;
+  displayOrder: number;
+};
+
 export default function BannersPage() {
   return (
-    <CrudPage
+    <CrudPage<BannerRow>
       title="Banners"
       endpoint="/api/admin/banners"
       createLabel="Add Banner"

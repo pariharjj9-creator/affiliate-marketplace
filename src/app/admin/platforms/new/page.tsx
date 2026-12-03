@@ -81,7 +81,7 @@ export default function NewPlatformPage() {
               value={formData.name}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               placeholder="e.g., Amazon"
             />
           </div>
@@ -96,7 +96,7 @@ export default function NewPlatformPage() {
               value={formData.slug}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               placeholder="e.g., amazon"
             />
           </div>
@@ -110,7 +110,7 @@ export default function NewPlatformPage() {
               value={formData.description}
               onChange={handleChange}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               placeholder="Platform description"
             />
           </div>
@@ -124,7 +124,7 @@ export default function NewPlatformPage() {
               name="logo"
               value={formData.logo}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               placeholder="https://..."
             />
             <div className="mt-2"><ImageUploader folder="platforms" onUploaded={(url) => setFormData({ ...formData, logo: url })} label="Upload logo" /></div>
@@ -139,7 +139,7 @@ export default function NewPlatformPage() {
               name="affiliateUrl"
               value={formData.affiliateUrl}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               placeholder="https://..."
             />
             <div className="mt-2"><ImageUploader folder="platforms" onUploaded={(url) => setFormData({ ...formData, logo: url })} label="Upload logo" /></div>
@@ -155,7 +155,7 @@ export default function NewPlatformPage() {
                 name="displayOrder"
                 value={formData.displayOrder}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
 
@@ -166,7 +166,7 @@ export default function NewPlatformPage() {
                 id="isActive"
                 checked={formData.isActive}
                 onChange={handleChange}
-                className="w-5 h-5 text-[#233D35] rounded focus:ring-[#233D35]"
+                className="w-5 h-5 text-[#252525] rounded focus:ring-[#252525]"
               />
               <label htmlFor="isActive" className="text-sm font-medium text-gray-700">
                 Active
@@ -185,7 +185,7 @@ export default function NewPlatformPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 bg-[#233D35] text-white px-6 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#252525] text-white px-6 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {loading ? 'Saving...' : 'Save Platform'}

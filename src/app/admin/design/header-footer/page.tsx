@@ -25,9 +25,11 @@ const FIELDS: { section: 'site' | 'footer'; name: string; label: string; type?: 
   { section: 'footer', name: 'description', label: 'Footer Description', type: 'textarea' },
 ];
 
+type SettingsMap = Record<string, unknown>;
+
 export default function HeaderFooterPage() {
-  const [site, setSite] = useState<Record<string, any>>({});
-  const [footer, setFooter] = useState<Record<string, any>>({});
+  const [site, setSite] = useState<SettingsMap>({});
+  const [footer, setFooter] = useState<SettingsMap>({});
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -38,7 +40,7 @@ export default function HeaderFooterPage() {
     });
   }, []);
 
-  const set = (section: 'site' | 'footer', k: string, v: any) => {
+  const set = (section: 'site' | 'footer', k: string, v: unknown) => {
     if (section === 'site') setSite((s) => ({ ...s, [k]: v }));
     else setFooter((s) => ({ ...s, [k]: v }));
   };
@@ -57,18 +59,19 @@ export default function HeaderFooterPage() {
   };
 
   const input = (section: 'site' | 'footer', name: string, label: string, type?: string) => {
-    const val = section === 'site' ? site[name] : footer[name];
-    const setV = (v: any) => set(section, name, v);
+    const raw = section === 'site' ? site[name] : footer[name];
+    const val = raw == null ? '' : typeof raw === 'object' ? '' : String(raw);
+    const setV = (v: string | boolean) => set(section, name, v);
     return (
       <div key={name}>
         <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
         {type === 'textarea' ? (
-          <textarea value={val ?? ''} onChange={(e) => setV(e.target.value)} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <textarea value={val} onChange={(e) => setV(e.target.value)} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
         ) : type === 'checkbox' ? (
-          <input type="checkbox" checked={!!val} onChange={(e) => setV(e.target.checked)} className="w-4 h-4 accent-[#233D35]" />
+          <input type="checkbox" checked={!!raw} onChange={(e) => setV(e.target.checked)} className="w-4 h-4 accent-[#252525]" />
         ) : (
           <>
-            <input type={type || 'text'} value={val ?? ''} onChange={(e) => setV(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+            <input type={type || 'text'} value={val} onChange={(e) => setV(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
             {(name === 'logo' || name === 'favicon') && (
               <div className="mt-2"><ImageUploader folder="branding" onUploaded={(url) => setV(url)} label={`Upload ${label.toLowerCase()}`} /></div>
             )}
@@ -82,7 +85,7 @@ export default function HeaderFooterPage() {
     <div className="max-w-3xl">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Header & Footer Settings</h1>
-        <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-[#233D35] text-white rounded-lg text-sm font-medium disabled:opacity-50">
+        <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-[#252525] text-white rounded-lg text-sm font-medium disabled:opacity-50">
           <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save'}
         </button>
       </div>

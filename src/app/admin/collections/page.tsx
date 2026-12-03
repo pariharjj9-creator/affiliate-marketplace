@@ -16,10 +16,6 @@ export default function CollectionsPage() {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchCollections();
-  }, []);
-
   async function fetchCollections() {
     try {
       const response = await fetch('/api/admin/collections');
@@ -30,8 +26,11 @@ export default function CollectionsPage() {
     } finally {
       setLoading(false);
     }
-
   };
+
+  useEffect(() => {
+    void Promise.resolve().then(fetchCollections);
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this collection?')) return;
@@ -52,7 +51,7 @@ export default function CollectionsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -63,7 +62,7 @@ export default function CollectionsPage() {
         <h1 className="text-3xl font-bold text-gray-900">Collections</h1>
         <Link
           href="/admin/collections/new"
-          className="flex items-center gap-2 bg-[#233D35] text-white px-4 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors"
+          className="flex items-center gap-2 bg-[#252525] text-white px-4 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Collection
@@ -113,7 +112,7 @@ export default function CollectionsPage() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/collections/${collection.id}`}
-                        className="p-2 text-gray-600 hover:text-[#233D35] hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 text-gray-600 hover:text-[#252525] hover:bg-gray-100 rounded-lg transition-colors"
                       >
                         <Edit className="w-4 h-4" />
                       </Link>

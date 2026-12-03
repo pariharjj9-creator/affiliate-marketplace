@@ -57,10 +57,10 @@ export default async function SearchPage({
   const q = params.q?.trim() || '';
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-12">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl lg:text-4xl font-bold font-serif mb-2">
             {q ? <>Results for &quot;{q}&quot;</> : 'Search Products'}
@@ -108,7 +108,7 @@ export default async function SearchPage({
                   <Link
                     key={term}
                     href={`/search?q=${encodeURIComponent(term)}`}
-                    className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm text-gray-700 hover:border-[#233D35] hover:text-[#233D35] transition-colors"
+                    className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm text-gray-700 hover:border-[#252525] hover:text-[#252525] transition-colors"
                   >
                     {term}
                   </Link>

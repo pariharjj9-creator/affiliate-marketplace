@@ -17,9 +17,9 @@ export default async function CollectionsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-14">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl lg:text-4xl font-bold font-serif mb-2">Curated Collections</h1>
           <p className="text-gray-200">Handpicked edits from across all platforms</p>
@@ -35,16 +35,16 @@ export default async function CollectionsPage() {
                   href={`/collections/${c.slug}`}
                   className="group bg-white rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100"
                 >
-                  <div className="w-12 h-12 bg-[#E8D5CF] rounded-xl flex items-center justify-center mb-4 group-hover:bg-[#233D35] transition-colors">
-                    <Layers className="w-6 h-6 text-[#233D35] group-hover:text-[#C5A46D] transition-colors" />
+                  <div className="w-12 h-12 bg-[#E9DED2] rounded-xl flex items-center justify-center mb-4 group-hover:bg-[#252525] transition-colors">
+                    <Layers className="w-6 h-6 text-[#252525] group-hover:text-[#C5A88D] transition-colors" />
                   </div>
-                  <h2 className="text-lg font-bold text-gray-900 group-hover:text-[#233D35] transition-colors">
+                  <h2 className="text-lg font-bold text-gray-900 group-hover:text-[#252525] transition-colors">
                     {c.name}
                   </h2>
                   {c.description && (
                     <p className="text-sm text-gray-500 mt-1 line-clamp-2">{c.description}</p>
                   )}
-                  <p className="text-xs text-[#C5A46D] font-medium mt-3">{c._count.products} products</p>
+                  <p className="text-xs text-[#C5A88D] font-medium mt-3">{c._count.products} products</p>
                 </Link>
               ))}
             </div>

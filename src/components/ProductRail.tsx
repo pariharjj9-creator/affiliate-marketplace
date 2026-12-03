@@ -22,11 +22,11 @@ export default function ProductRail({
   if (products.length === 0) return null;
 
   return (
-    <section className={`py-12 ${dark ? 'bg-[#233D35] text-white' : 'bg-white'}`}>
+    <section className={`py-12 ${dark ? 'bg-[#252525] text-white' : 'bg-white'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-6 gap-4">
           <div>
-            <h2 className={`text-2xl lg:text-3xl font-bold font-serif ${dark ? 'text-white' : 'text-[#233D35]'}`}>
+            <h2 className={`text-2xl lg:text-3xl font-bold font-serif ${dark ? 'text-white' : 'text-[#252525]'}`}>
               {title}
             </h2>
             {subtitle && (
@@ -37,7 +37,7 @@ export default function ProductRail({
             <Link
               href={viewAllHref}
               className={`hidden sm:inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap ${
-                dark ? 'text-[#C5A46D] hover:text-white' : 'text-[#233D35] hover:text-[#C5A46D]'
+                dark ? 'text-[#C5A88D] hover:text-white' : 'text-[#252525] hover:text-[#C5A88D]'
               } transition-colors`}
             >
               {viewAllLabel} <ArrowRight className="w-4 h-4" />
@@ -58,7 +58,7 @@ export default function ProductRail({
             <Link
               href={viewAllHref}
               className={`inline-flex items-center gap-1.5 text-sm font-medium ${
-                dark ? 'text-[#C5A46D]' : 'text-[#233D35]'
+                dark ? 'text-[#C5A88D]' : 'text-[#252525]'
               }`}
             >
               {viewAllLabel} <ArrowRight className="w-4 h-4" />

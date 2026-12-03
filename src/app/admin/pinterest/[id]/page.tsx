@@ -1,21 +1,36 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft, Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import ImageUploader from '@/components/admin/ImageUploader';
+import PinDiscoveryFields, { HotspotEntry } from '@/components/admin/PinDiscoveryFields';
+import AppImage from '@/components/AppImage';
+
+interface CollectionOption {
+  id: string;
+  name: string;
+}
+
+interface ProductOption {
+  id: string;
+  name: string;
+  status: string;
+  platform?: { name: string } | null;
+}
 
 export default function EditPinterestPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [collections, setCollections] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [collections, setCollections] = useState<CollectionOption[]>([]);
+  const [products, setProducts] = useState<ProductOption[]>([]);
   const [images, setImages] = useState<Array<{ url: string; altText: string }>>([]);
   const [imageInput, setImageInput] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [hotspots, setHotspots] = useState<HotspotEntry[]>([]);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -23,18 +38,15 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
     description: '',
     sourceUrl: '',
     collectionId: '',
+    pinCategory: '',
+    tags: '',
     isActive: true,
     isFeatured: false,
+    isTrending: false,
     displayOrder: 0,
   });
 
-  useEffect(() => {
-    fetchPost();
-    fetchCollections();
-    fetchProducts();
-  }, [id]);
-
-  async function fetchPost() {
+  const fetchPost = useCallback(async () => {
     try {
       const response = await fetch(`/api/admin/pinterest/${id}`);
       const data = await response.json();
@@ -45,22 +57,25 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
         description: data.description || '',
         sourceUrl: data.sourceUrl || '',
         collectionId: data.collectionId || '',
+        pinCategory: data.pinCategory || '',
+        tags: Array.isArray(data.tags) ? data.tags.join(', ') : '',
         isActive: data.isActive ?? true,
         isFeatured: data.isFeatured ?? false,
+        isTrending: data.isTrending ?? false,
         displayOrder: data.displayOrder ?? 0,
       });
 
       setImages(data.images || []);
-      setSelectedProducts(data.products?.map((p: any) => p.productId) || []);
+      setSelectedProducts(data.products?.map((p: { productId: string }) => p.productId) || []);
+      setHotspots(Array.isArray(data.hotspots) ? data.hotspots : []);
     } catch (error) {
       console.error('Failed to fetch post:', error);
     } finally {
       setLoading(false);
     }
+  }, [id]);
 
-  };
-
-  async function fetchCollections() {
+  const fetchCollections = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/pinterest/collections');
       const data = await response.json();
@@ -68,19 +83,25 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
     } catch (error) {
       console.error('Failed to fetch collections:', error);
     }
+  }, []);
 
-  };
-
-  async function fetchProducts() {
+  const fetchProducts = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/products');
-      const data = await response.json();
-      setProducts(data.filter((p: any) => p.status === 'PUBLISHED'));
+      const data: ProductOption[] = await response.json();
+      setProducts(data.filter((p) => p.status === 'PUBLISHED'));
     } catch (error) {
       console.error('Failed to fetch products:', error);
     }
+  }, []);
 
-  };
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      fetchPost();
+      fetchCollections();
+      fetchProducts();
+    });
+  }, [fetchPost, fetchCollections, fetchProducts]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +113,10 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
         displayOrder: Number(formData.displayOrder),
         images,
         productIds: selectedProducts,
+        pinCategory: formData.pinCategory,
+        tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        hotspots: hotspots.filter((h) => selectedProducts.includes(h.productId)),
+        isTrending: formData.isTrending,
       };
 
       const response = await fetch(`/api/admin/pinterest/${id}`, {
@@ -159,7 +184,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -195,7 +220,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                   onChange={handleChange}
                   onBlur={generateSlug}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -210,7 +235,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                     value={formData.slug}
                     onChange={handleChange}
                     required
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                   />
                   <button
                     type="button"
@@ -232,7 +257,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
 
@@ -245,7 +270,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                 name="sourceUrl"
                 value={formData.sourceUrl}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -260,12 +285,12 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                   value={imageInput}
                   onChange={(e) => setImageInput(e.target.value)}
                   placeholder="Enter image URL"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
                 <button
                   type="button"
                   onClick={addImage}
-                  className="px-4 py-2 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+                  className="px-4 py-2 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -276,11 +301,11 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {images.map((image, index) => (
                     <div key={index} className="relative group">
-                      <img
+                      <AppImage
                         src={image.url}
                         alt={`Image ${index + 1}`}
                         className="w-full aspect-square object-cover rounded-lg"
-                      />
+                       fill sizes="100vw" />
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
@@ -302,7 +327,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
               name="collectionId"
               value={formData.collectionId}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
             >
               <option value="">No Collection</option>
               {collections.map((collection) => (
@@ -328,11 +353,11 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                         type="checkbox"
                         checked={selectedProducts.includes(product.id)}
                         onChange={() => toggleProduct(product.id)}
-                        className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                        className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                       />
                       <span className="text-sm">{product.name}</span>
                       <span className="text-xs text-gray-500 ml-auto">
-                        {product.platform.name}
+                        {product.platform?.name}
                       </span>
                     </label>
                   ))}
@@ -341,6 +366,20 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                 <p className="text-sm text-gray-500">No products available</p>
               )}
             </div>
+          </div>
+
+          {/* Discovery: category, tags, trending, hotspots */}
+          <div className="border-b border-gray-200 pb-6">
+            <h3 className="text-lg font-semibold mb-4">Discovery & Shoppable Pins</h3>
+            <PinDiscoveryFields
+              pinCategory={formData.pinCategory}
+              tags={formData.tags}
+              isTrending={formData.isTrending}
+              hotspots={hotspots}
+              products={products.filter((p) => selectedProducts.includes(p.id))}
+              onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+              onHotspotsChange={setHotspots}
+            />
           </div>
 
           {/* Status */}
@@ -353,7 +392,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                 name="isActive"
                 value={formData.isActive.toString()}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               >
                 <option value="true">Active</option>
                 <option value="false">Inactive</option>
@@ -367,7 +406,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                   name="isFeatured"
                   checked={formData.isFeatured}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                  className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                 />
                 <span className="text-sm font-medium text-gray-700">Featured</span>
               </label>
@@ -382,7 +421,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
                 name="displayOrder"
                 value={formData.displayOrder}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -398,7 +437,7 @@ export default function EditPinterestPostPage({ params }: { params: Promise<{ id
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 bg-[#233D35] text-white px-6 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#252525] text-white px-6 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Post'}

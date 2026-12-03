@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
 
@@ -8,12 +9,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (!(await requireAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await ctx.params;
   const b = await req.json();
-  const data: Record<string, any> = {};
+  const data: Record<string, unknown> = {};
   for (const f of ['name','slug','description','logo','affiliateUrl','isActive','displayOrder','seoTitle','seoDescription','seoKeywords'] as const) {
     if (b[f] !== undefined) data[f] = b[f] === '' ? null : b[f];
   }
   try {
-    const platform = await prisma.platform.update({ where: { id }, data });
+    const platform = await prisma.platform.update({ where: { id }, data: data as Prisma.PlatformUncheckedUpdateInput });
     return NextResponse.json(platform);
   } catch {
     return NextResponse.json({ error: 'Platform not found' }, { status: 404 });

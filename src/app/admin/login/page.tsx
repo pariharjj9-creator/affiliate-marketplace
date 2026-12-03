@@ -30,7 +30,7 @@ export default function AdminLogin() {
         router.push('/admin/dashboard');
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       setError('An error occurred. Please try again.');
     } finally {
       setLoading(false);
@@ -38,10 +38,10 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#233D35] to-[#1a2e27] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#252525] to-[#1C1C1C] flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-[#233D35] mb-2">Admin Login</h1>
+          <h1 className="text-3xl font-bold text-[#252525] mb-2">Admin Login</h1>
           <p className="text-gray-600">Sign in to access the admin panel</p>
         </div>
 
@@ -63,7 +63,7 @@ export default function AdminLogin() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none transition"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none transition"
                 placeholder="admin@example.com"
                 required
               />
@@ -80,7 +80,7 @@ export default function AdminLogin() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none transition"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none transition"
                 placeholder="••••••••"
                 required
               />
@@ -90,7 +90,7 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#233D35] text-white py-3 rounded-lg font-medium hover:bg-[#1a2e27] transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-[#252525] text-white py-3 rounded-lg font-medium hover:bg-[#1C1C1C] transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>

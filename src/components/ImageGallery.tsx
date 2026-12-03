@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ZoomIn, X, ShoppingBag } from 'lucide-react';
+import AppImage from '@/components/AppImage';
 
 interface Image {
   url: string;
@@ -31,11 +32,11 @@ export default function ImageGallery({ images, productName }: ImageGalleryProps)
     <div className="space-y-4">
       {/* Main Image */}
       <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm relative group cursor-zoom-in" onClick={() => setIsZoomed(true)}>
-        <img
+        <AppImage
           src={images[selectedImage].url}
           alt={`${productName} ${selectedImage + 1}`}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+         fill sizes="100vw" />
         <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
           <div className="bg-black/50 text-white p-2 rounded-full">
             <ZoomIn className="w-5 h-5" />
@@ -51,14 +52,14 @@ export default function ImageGallery({ images, productName }: ImageGalleryProps)
               key={index}
               onClick={() => setSelectedImage(index)}
               className={`aspect-square bg-white rounded-lg overflow-hidden shadow-sm transition-all ${
-                selectedImage === index ? 'ring-2 ring-[#233D35]' : 'hover:shadow-md'
+                selectedImage === index ? 'ring-2 ring-[#252525]' : 'hover:shadow-md'
               }`}
             >
-              <img
+              <AppImage
                 src={image.url}
                 alt={`${productName} ${index + 1}`}
                 className="w-full h-full object-cover"
-              />
+               fill sizes="100vw" />
             </button>
           ))}
         </div>
@@ -79,11 +80,13 @@ export default function ImageGallery({ images, productName }: ImageGalleryProps)
           >
             <X className="w-6 h-6" />
           </button>
-          <img
+          <AppImage
             src={images[selectedImage].url}
             alt={`${productName} ${selectedImage + 1}`}
-            className="max-w-full max-h-full object-contain"
+            className="object-contain"
             onClick={(e) => e.stopPropagation()}
+            fill
+            sizes="100vw"
           />
         </div>
       )}

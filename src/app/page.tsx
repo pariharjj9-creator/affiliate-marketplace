@@ -4,13 +4,18 @@ import HeroSlider, { HeroSlide } from '@/components/HeroSlider';
 import ProductRail from '@/components/ProductRail';
 import ProductGridSection from '@/components/ProductGridSection';
 import NewsletterBand from '@/components/NewsletterBand';
+import RecentlyViewedRail from '@/components/RecentlyViewedRail';
 import { prisma } from '@/lib/prisma';
 import { ProductCardData } from '@/components/ProductCard';
-import {
-  ShoppingBag, Tag, Layers, ArrowRight, Heart, Sparkles,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Sparkles, Shirt, Gem } from 'lucide-react';
 import Link from 'next/link';
 import type { Prisma } from '@prisma/client';
+import AppImage from '@/components/AppImage';
+
+export const metadata = {
+  title: 'Affiliate Marketplace - Amazon, Flipkart, Meesho, Myntra Deals',
+  description: 'Discover trending products, deals and fashion inspiration from Amazon, Flipkart, Meesho and Myntra — curated in one place.',
+};
 
 const productInclude = {
   platform: { select: { name: true, slug: true } },
@@ -18,174 +23,169 @@ const productInclude = {
 } satisfies Prisma.ProductInclude;
 
 type ProductWithRelations = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
-
 const toCard = (p: ProductWithRelations): ProductCardData => p as unknown as ProductCardData;
 
-async function getProducts(where: Prisma.ProductWhereInput, take: number, orderBy: Prisma.ProductOrderByWithRelationInput[] = [{ displayPriority: 'desc' }, { createdAt: 'desc' }]) {
+const catQ = (slug: string | string[]) => ({
+  categories: { some: { category: { slug: Array.isArray(slug) ? { in: slug } : slug } } },
+});
+
+async function products(where: Prisma.ProductWhereInput, take = 10, orderBy: Prisma.ProductOrderByWithRelationInput[] = [{ displayPriority: 'desc' }, { createdAt: 'desc' }]) {
   return prisma.product.findMany({
     where: { status: 'PUBLISHED', ...where },
-    include: productInclude,
-    orderBy,
-    take,
+    include: productInclude, orderBy, take,
   });
 }
 
-async function getHomeData() {
-  const [
-    platforms, categories, banners, homePage,
-    trending, featured, deals, newArrivals,
-    mens, womens, electronics, beauty,
-    amazonProducts, flipkartProducts, meeshoProducts, myntraProducts,
-    pinterestPosts, collections,
-  ] = await Promise.all([
-    prisma.platform.findMany({ where: { isActive: true }, orderBy: { displayOrder: 'asc' } }),
-    prisma.category.findMany({
-      where: { isActive: true, parentId: null },
-      orderBy: { displayOrder: 'asc' },
-      take: 8,
-    }),
-    prisma.banner.findMany({
-      where: { isActive: true, location: { in: ['home-hero', 'hero', 'homepage'] } },
-      orderBy: { displayOrder: 'asc' },
-    }),
-    prisma.page.findUnique({ where: { slug: 'home' } }),
-    getProducts({ isTrending: true }, 10),
-    getProducts({ isFeatured: true }, 8),
-    getProducts({ isBestDeal: true }, 10, [{ discount: 'desc' }, { displayPriority: 'desc' }]),
-    getProducts({ isNewArrival: true }, 10, [{ createdAt: 'desc' }]),
-    getProducts({ categories: { some: { category: { slug: 'mens-fashion' } } } }, 10),
-    getProducts({ categories: { some: { category: { slug: 'womens-fashion' } } } }, 10),
-    getProducts({ categories: { some: { category: { slug: 'electronics' } } } }, 10),
-    getProducts({ categories: { some: { category: { slug: { in: ['beauty-personal-care', 'lifestyle', 'accessories'] } } } } }, 10),
-    getProducts({ platform: { slug: 'amazon' } }, 8),
-    getProducts({ platform: { slug: 'flipkart' } }, 8),
-    getProducts({ platform: { slug: 'meesho' } }, 8),
-    getProducts({ platform: { slug: 'myntra' } }, 8),
-    prisma.inspirationPost.findMany({
-      where: { isActive: true },
-      include: { images: { orderBy: { order: 'asc' }, take: 1 } },
-      orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }],
-      take: 4,
-    }),
-    prisma.collection.findMany({
-      where: { isActive: true },
-      include: { _count: { select: { products: true } } },
-      orderBy: { displayOrder: 'asc' },
-      take: 8,
-    }),
-  ]);
-
-  return {
-    platforms, categories, banners, homePage,
-    trending, featured, deals, newArrivals,
-    mens, womens, electronics, beauty,
-    amazonProducts, flipkartProducts, meeshoProducts, myntraProducts,
-    pinterestPosts, collections,
-  };
-}
-
-// CMS-driven section ordering: reads Page('home').layoutConfig.sections
 const DEFAULT_SECTIONS = [
-  'hero', 'platforms', 'categories', 'trending', 'top-picks', 'featured',
-  'deals', 'mens', 'womens', 'amazon', 'flipkart', 'meesho', 'myntra',
-  'pinterest', 'electronics', 'beauty', 'new-arrivals', 'collections', 'newsletter',
+  'hero', 'bento', 'platforms', 'categories', 'trending', 'new-arrivals', 'deals',
+  'budget', 'mens', 'womens', 'editorial-split', 'electronics', 'beauty', 'footwear',
+  'collections', 'pinterest', 'recently-viewed', 'newsletter',
 ];
 
 export default async function HomePage() {
-  const d = await getHomeData();
+  const [
+    platforms, categories, banners, homePage,
+    trending, newArrivals, deals, budget499,
+    mens, womens, korean, oldMoney, genZ, streetwear, ethnic,
+    electronics, beauty, footwear, watches, home, fitness, travel, couple,
+    pinterestPosts, collections,
+  ] = await Promise.all([
+    prisma.platform.findMany({ where: { isActive: true }, orderBy: { displayOrder: 'asc' }, take: 8 }),
+    prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { displayOrder: 'asc' }, take: 12 }),
+    prisma.banner.findMany({ where: { isActive: true, location: { in: ['home-hero', 'hero', 'homepage', 'promo'] } }, orderBy: { displayOrder: 'asc' } }),
+    prisma.page.findUnique({ where: { slug: 'home' } }),
+    products({ isTrending: true }, 10),
+    products({ isNewArrival: true }, 8, [{ createdAt: 'desc' }]),
+    products({ isBestDeal: true }, 10, [{ discount: 'desc' }, { displayPriority: 'desc' }]),
+    products({ currentPrice: { lte: 499 } }, 10, [{ discount: 'desc' }]),
+    products(catQ('mens-fashion'), 10),
+    products(catQ('womens-fashion'), 10),
+    products(catQ(['korean-fashion', 'k-fashion', 'korean']), 8),
+    products(catQ(['old-money', 'old-money-style', 'oldmoney']), 8),
+    products(catQ(['gen-z', 'genz', 'y2k']), 8),
+    products(catQ(['streetwear', 'street-style']), 8),
+    products(catQ(['ethnic', 'ethnic-wear', 'ethnic-fashion']), 8),
+    products(catQ('electronics'), 10),
+    products(catQ(['beauty-personal-care', 'beauty']), 10),
+    products(catQ('footwear'), 10),
+    products(catQ(['accessories', 'watches']), 8),
+    products(catQ('home-kitchen'), 8),
+    products(catQ('sports-fitness'), 8),
+    products(catQ('travel-accessories'), 8),
+    products(catQ(['couple', 'couples']), 6),
+    prisma.inspirationPost.findMany({ where: { isActive: true }, include: { images: { orderBy: { order: 'asc' }, take: 1 } }, orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }], take: 6 }),
+    prisma.collection.findMany({ where: { isActive: true }, include: { _count: { select: { products: true } } }, orderBy: { displayOrder: 'asc' }, take: 8 }),
+  ]);
 
-  // Parse CMS section config
-  const cmsSections: { type: string; enabled: boolean; config: Record<string, any> }[] = [];
-  const layout = d.homePage?.layoutConfig as any;
+  // CMS section config (order + enable + titles)
+  type SectionConfig = { title?: string; subtitle?: string };
+  const cmsSections: { type: string; enabled: boolean; config: SectionConfig }[] = [];
+  const layout = homePage?.layoutConfig as { sections?: { type?: string; enabled?: boolean; visible?: boolean; config?: SectionConfig }[] } | null;
   if (layout?.sections && Array.isArray(layout.sections)) {
-    for (const s of layout.sections) {
-      if (s && typeof s.type === 'string') {
-        cmsSections.push({
-          type: s.type,
-          enabled: s.enabled !== false,
-          config: s.config || {},
-        });
-      }
-    }
+    for (const s of layout.sections) if (s?.type) cmsSections.push({ type: s.type, enabled: s.enabled !== false, config: s.config || {} });
   }
-  const sectionEnabled = (type: string, aliases: string[] = []) => {
-    const all = [type, ...aliases];
-    const found = cmsSections.find((s) => all.includes(s.type));
-    return found ? found.enabled : true;
-  };
-  const sectionConfig = (type: string, aliases: string[] = []) => {
-    const all = [type, ...aliases];
+  const cfg = (t: string, aliases: string[] = []) => {
+    const all = [t, ...aliases];
     return cmsSections.find((s) => all.includes(s.type))?.config || {};
   };
-  const orderedTypes = cmsSections.length > 0
+  const enabled = (t: string, aliases: string[] = []) => {
+    const all = [t, ...aliases];
+    const f = cmsSections.find((s) => all.includes(s.type));
+    return f ? f.enabled : true;
+  };
+  const order = cmsSections.length
     ? [...cmsSections.map((s) => s.type), ...DEFAULT_SECTIONS.filter((t) => !cmsSections.some((s) => s.type === t))]
     : DEFAULT_SECTIONS;
 
-  // Hero slides: banners first, fallback to defaults
-  const heroSlides: HeroSlide[] =
-    d.banners.length > 0
-      ? d.banners.map((b) => ({
-          id: b.id,
-          title: b.title || 'Discover Products from Your Favorite Platforms',
-          subtitle: b.subtitle,
-          image: b.image,
-          mobileImage: b.mobileImage,
-          link: b.link || '/products',
-          ctaText: 'Shop Now',
-        }))
-      : [
-          {
-            id: 'default-1',
-            title: 'Discover Products from Your Favorite Platforms',
-            subtitle: 'Shop from Amazon, Flipkart, Meesho, Myntra and more — all in one place',
-            link: '/products',
-            ctaText: 'Shop Now',
-          },
-          {
-            id: 'default-2',
-            title: 'Trending Styles & Everyday Essentials',
-            subtitle: 'Handpicked fashion, electronics, beauty and home finds updated daily',
-            link: '/trending',
-            ctaText: 'Explore Trending',
-          },
-          {
-            id: 'default-3',
-            title: 'Best Deals, Curated for You',
-            subtitle: 'Top discounts across all your favourite shopping platforms',
-            link: '/deals',
-            ctaText: 'View Deals',
-          },
-        ];
+  const heroSlides: HeroSlide[] = banners.length
+    ? banners.map((b) => ({ id: b.id, title: b.title || 'Curated Finds, Beautifully Priced', subtitle: b.subtitle, image: b.image, mobileImage: b.mobileImage, link: b.link || '/products', ctaText: 'Shop Now' }))
+    : [
+        { id: 'd1', title: 'Curated Finds, Beautifully Priced', subtitle: 'Discover products from Amazon, Flipkart, Meesho and Myntra — all in one place', link: '/products', ctaText: 'Shop Now' },
+        { id: 'd2', title: "This Season's Edit", subtitle: 'Fashion, beauty, electronics and home — handpicked for you', link: '/trending', ctaText: 'Explore' },
+        { id: 'd3', title: 'Deals Worth Your Time', subtitle: 'Real discounts across every platform you love', link: '/deals', ctaText: 'View Deals' },
+      ];
 
-  const cfg = (t: string, a: string[] = []) => sectionConfig(t, a);
+  const rail = (key: string, title: string, sub: string | undefined, href: string, label: string, products: ProductCardData[], dark = false) =>
+    enabled(key) && products.length ? (
+      <ProductRail key={key} title={cfg(key)?.title || title} subtitle={cfg(key)?.subtitle || sub} viewAllHref={href} viewAllLabel={label} products={products} dark={dark} />
+    ) : null;
+
+  const grid = (key: string, title: string, sub: string | undefined, href: string, products: ProductCardData[], cols: 4 | 5 = 4) =>
+    enabled(key) && products.length ? (
+      <ProductGridSection key={key} title={cfg(key)?.title || title} subtitle={cfg(key)?.subtitle || sub} viewAllHref={href} products={products} columns={cols} />
+    ) : null;
+
+  // Editorial split banner data
+  const splitCards = [
+    { title: "Men's Edit", sub: 'Sharp style, honest prices', href: '/categories/mens-fashion', img: mens[0] ? mens[0].images?.[0]?.url : null, count: mens.length },
+    { title: "Women's Edit", sub: 'Trendy picks for every mood', href: '/categories/womens-fashion', img: womens[0] ? womens[0].images?.[0]?.url : null, count: womens.length },
+  ].filter((c) => c.count > 0);
+
+  const themeRails = [
+    { key: 'korean', title: 'Korean Fashion', href: '/products?q=korean', prods: korean },
+    { key: 'old-money', title: 'Old Money Collection', href: '/products?q=old%20money', prods: oldMoney },
+    { key: 'gen-z', title: 'Gen Z Collection', href: '/products?q=gen%20z', prods: genZ },
+    { key: 'streetwear', title: 'Streetwear', href: '/products?q=streetwear', prods: streetwear },
+    { key: 'ethnic', title: 'Ethnic Collection', href: '/products?q=ethnic', prods: ethnic },
+    { key: 'couple', title: 'Couple Collection', href: '/products?q=couple', prods: couple },
+  ];
+
+  const catRails = [
+    { key: 'electronics', title: 'Electronics & Gadgets', href: '/categories/electronics', prods: electronics, dark: true },
+    { key: 'beauty', title: 'Beauty & Skincare', href: '/categories/beauty-personal-care', prods: beauty },
+    { key: 'footwear', title: 'Footwear', href: '/categories/footwear', prods: footwear, dark: true },
+    { key: 'watches', title: 'Watches & Accessories', href: '/categories/accessories', prods: watches },
+    { key: 'home', title: 'Home & Living', href: '/categories/home-kitchen', prods: home, dark: true },
+    { key: 'fitness', title: 'Fitness Essentials', href: '/categories/sports-fitness', prods: fitness },
+    { key: 'travel', title: 'Travel Essentials', href: '/categories/travel-accessories', prods: travel },
+  ];
+
+  const budgetTiers = [
+    { label: 'Under ₹199', max: 199 }, { label: 'Under ₹299', max: 299 }, { label: 'Under ₹499', max: 499 },
+    { label: 'Under ₹999', max: 999 }, { label: 'Under ₹1999', max: 1999 },
+  ];
 
   const sections: Record<string, React.ReactNode> = {
-    hero: sectionEnabled('hero', ['hero-slider', 'announcement-bar']) ? (
-      <HeroSlider key="hero" slides={heroSlides} />
+    hero: enabled('hero') ? <HeroSlider key="hero" slides={heroSlides} /> : null,
+
+    bento: enabled('bento', ['bento-grid', 'promo-banners']) ? (
+      <section key="bento" className="py-10 bg-[#FAF8F5]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              { title: 'Festive Edit', sub: 'Celebration-ready picks', href: '/deals', span: 'col-span-2 row-span-2', grad: 'from-[#252525] to-[#3a3a3a]' },
+              { title: 'New In', sub: 'Fresh arrivals', href: '/new-arrivals', span: '', grad: 'from-[#C5A88D] to-[#E9DED2]' },
+              { title: 'Top Rated', sub: 'Community favourites', href: '/trending', span: '', grad: 'from-[#D6E1D7] to-[#b8cbbd]' },
+              { title: 'Gifts', sub: 'Thoughtful finds', href: '/collections', span: 'col-span-2', grad: 'from-[#E9DED2] to-[#d8c9b8]' },
+            ].map((b) => (
+              <Link key={b.title} href={b.href} className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${b.grad} ${b.span} min-h-[140px] sm:min-h-[180px] flex flex-col justify-end p-5 transition-transform hover:scale-[1.02]`}>
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                <h3 className="text-white font-serif text-xl sm:text-2xl font-bold drop-shadow">{b.title}</h3>
+                <p className="text-white/80 text-xs sm:text-sm">{b.sub}</p>
+                <ArrowUpRight className="absolute top-4 right-4 w-5 h-5 text-white/70 group-hover:text-white transition-colors" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
     ) : null,
 
-    platforms: sectionEnabled('platforms', ['platform-grid', 'shop-by-platform']) ? (
+    platforms: enabled('platforms', ['platform-grid', 'shop-by-platform']) ? (
       <section key="platforms" className="py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#233D35] mb-2">
-              {cfg('platforms', ['platform-grid'])?.title || 'Shop by Platform'}
-            </h2>
-            <p className="text-gray-500">Explore products from your favorite shopping platforms</p>
+            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525] mb-2">{cfg('platforms')?.title || 'Shop by Platform'}</h2>
+            <p className="text-gray-500">Your favourite stores, one beautiful destination</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
-            {d.platforms.map((platform) => (
-              <Link
-                key={platform.id}
-                href={`/${platform.slug}`}
-                className="group bg-[#F8F5F0] rounded-2xl p-6 text-center hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100"
-              >
-                <div className="w-16 h-16 mx-auto mb-4 bg-white rounded-2xl flex items-center justify-center shadow-sm group-hover:bg-[#233D35] transition-colors">
-                  <ShoppingBag className="w-8 h-8 text-[#233D35] group-hover:text-[#C5A46D] transition-colors" />
+            {platforms.map((p) => (
+              <Link key={p.id} href={`/${p.slug}`} className="group relative bg-[#FAF8F5] rounded-2xl p-6 text-center hover:shadow-lg transition-all hover:-translate-y-1 border border-[#E9DED2]/60 overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-1 bg-[#C5A88D] scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+                <div className="w-14 h-14 mx-auto mb-4 bg-white rounded-2xl flex items-center justify-center shadow-sm group-hover:bg-[#252525] transition-colors">
+                  <Shirt className="w-7 h-7 text-[#252525] group-hover:text-[#C5A88D] transition-colors" />
                 </div>
-                <h3 className="font-semibold text-gray-900 group-hover:text-[#233D35] transition-colors">
-                  {platform.name}
-                </h3>
+                <h3 className="font-semibold text-gray-900 group-hover:text-[#252525]">{p.name}</h3>
+                <span className="inline-flex items-center gap-1 text-xs text-[#A98B6D] mt-2 font-medium opacity-0 group-hover:opacity-100 transition-opacity">Explore <ArrowRight className="w-3 h-3" /></span>
               </Link>
             ))}
           </div>
@@ -193,298 +193,147 @@ export default async function HomePage() {
       </section>
     ) : null,
 
-    categories: sectionEnabled('categories', ['category-grid', 'shop-by-category']) ? (
-      <section key="categories" className="py-14 bg-[#F8F5F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#233D35] mb-2">
-              {cfg('categories', ['category-grid'])?.title || 'Shop by Category'}
-            </h2>
-            <p className="text-gray-500">Browse our wide range of categories</p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {d.categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                className="group bg-white rounded-2xl p-5 hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100"
-              >
-                <div className="w-12 h-12 mb-4 bg-[#E8D5CF] rounded-xl flex items-center justify-center group-hover:bg-[#233D35] transition-colors">
-                  <Tag className="w-6 h-6 text-[#233D35] group-hover:text-[#C5A46D] transition-colors" />
-                </div>
-                <h3 className="font-semibold text-gray-900 group-hover:text-[#233D35] transition-colors text-sm sm:text-base">
-                  {category.name}
-                </h3>
-              </Link>
-            ))}
-          </div>
-          <div className="text-center mt-8">
-            <Link
-              href="/categories"
-              className="inline-flex items-center gap-2 text-[#233D35] font-medium hover:text-[#C5A46D] transition-colors"
-            >
-              View All Categories <Layers className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-    ) : null,
-
-    trending: sectionEnabled('trending', ['trending-products']) ? (
-      <ProductRail
-        key="trending"
-        title={cfg('trending', ['trending-products'])?.title || 'Trending Now'}
-        subtitle="What everyone is shopping right now"
-        viewAllHref="/trending"
-        products={d.trending.map(toCard)}
-      />
-    ) : null,
-
-    'top-picks': sectionEnabled('top-picks', ["today's-top-picks", 'top-picks']) ? (
-      <ProductRail
-        key="top-picks"
-        title={cfg('top-picks')?.title || "Today's Top Picks"}
-        subtitle="Editor-selected products for today"
-        viewAllHref="/featured"
-        viewAllLabel="View Featured"
-        products={d.featured.map(toCard)}
-        dark
-      />
-    ) : null,
-
-    featured: sectionEnabled('featured', ['featured-products']) ? (
-      <ProductGridSection
-        key="featured"
-        title={cfg('featured', ['featured-products'])?.title || 'Featured Products'}
-        subtitle="Handpicked products just for you"
-        viewAllHref="/featured"
-        products={d.featured.map(toCard)}
-      />
-    ) : null,
-
-    deals: sectionEnabled('deals', ['best-deals']) ? (
-      <ProductRail
-        key="deals"
-        title={cfg('deals', ['best-deals'])?.title || 'Best Deals'}
-        subtitle="Top discounts across all platforms"
-        viewAllHref="/deals"
-        products={d.deals.map(toCard)}
-      />
-    ) : null,
-
-    mens: sectionEnabled('mens', ["mens-fashion", 'mens-highlights']) ? (
-      <ProductRail
-        key="mens"
-        title={cfg('mens')?.title || "Men's Fashion Highlights"}
-        subtitle="Style essentials for men"
-        viewAllHref="/categories/mens-fashion"
-        viewAllLabel="Shop Men's Fashion"
-        products={d.mens.map(toCard)}
-        dark
-      />
-    ) : null,
-
-    womens: sectionEnabled('womens', ["womens-fashion", 'womens-highlights']) ? (
-      <ProductRail
-        key="womens"
-        title={cfg('womens')?.title || "Women's Fashion Highlights"}
-        subtitle="Trendy picks for women"
-        viewAllHref="/categories/womens-fashion"
-        viewAllLabel="Shop Women's Fashion"
-        products={d.womens.map(toCard)}
-      />
-    ) : null,
-
-    amazon: sectionEnabled('amazon', ['amazon-best-finds']) ? (
-      <ProductRail
-        key="amazon"
-        title={cfg('amazon')?.title || 'Amazon Best Finds'}
-        subtitle="Top products on Amazon"
-        viewAllHref="/amazon"
-        viewAllLabel="Shop Amazon"
-        products={d.amazonProducts.map(toCard)}
-        dark
-      />
-    ) : null,
-
-    flipkart: sectionEnabled('flipkart', ['flipkart-top-picks']) ? (
-      <ProductRail
-        key="flipkart"
-        title={cfg('flipkart')?.title || 'Flipkart Top Picks'}
-        subtitle="Popular choices on Flipkart"
-        viewAllHref="/flipkart"
-        viewAllLabel="Shop Flipkart"
-        products={d.flipkartProducts.map(toCard)}
-      />
-    ) : null,
-
-    meesho: sectionEnabled('meesho', ['meesho-fashion-finds']) ? (
-      <ProductRail
-        key="meesho"
-        title={cfg('meesho')?.title || 'Meesho Fashion Finds'}
-        subtitle="Stylish picks at great prices"
-        viewAllHref="/meesho"
-        viewAllLabel="Shop Meesho"
-        products={d.meeshoProducts.map(toCard)}
-        dark
-      />
-    ) : null,
-
-    myntra: sectionEnabled('myntra', ['myntra-style-picks']) ? (
-      <ProductRail
-        key="myntra"
-        title={cfg('myntra')?.title || 'Myntra Style Picks'}
-        subtitle="Fashion-forward finds on Myntra"
-        viewAllHref="/myntra"
-        viewAllLabel="Shop Myntra"
-        products={d.myntraProducts.map(toCard)}
-      />
-    ) : null,
-
-    pinterest: sectionEnabled('pinterest', ['pinterest-inspired', 'pinterest-inspired-looks']) ? (
-      <section key="pinterest" className="py-14 bg-gradient-to-br from-[#E8D5CF] to-[#F8F5F0]">
+    categories: enabled('categories', ['category-grid', 'shop-by-category']) ? (
+      <section key="categories" className="py-14 bg-[#FAF8F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between mb-8">
             <div>
-              <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#233D35] mb-1">
-                {cfg('pinterest')?.title || 'Pinterest Inspired Looks'}
-              </h2>
-              <p className="text-gray-600">Style ideas you can actually shop</p>
+              <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525]">{cfg('categories')?.title || 'Shop by Category'}</h2>
+              <p className="text-gray-500 text-sm mt-1">Browse curated departments</p>
             </div>
-            <Link
-              href="/pinterest"
-              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#233D35] hover:text-[#C5A46D] transition-colors"
-            >
-              View All <ArrowRight className="w-4 h-4" />
-            </Link>
+            <Link href="/categories" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#252525] hover:text-[#C5A88D]">View all <ArrowRight className="w-4 h-4" /></Link>
           </div>
-          {d.pinterestPosts.length > 0 ? (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {d.pinterestPosts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/pinterest/${post.slug}`}
-                  className="group relative rounded-2xl overflow-hidden aspect-[3/4] bg-gray-200"
-                >
-                  {post.images[0] && (
-                    <img
-                      src={post.images[0].url}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4">
-                    <h3 className="text-white font-semibold text-sm line-clamp-2">{post.title}</h3>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-sm">New inspiration coming soon.</p>
-          )}
+          <div className="flex gap-3 overflow-x-auto pb-2 snap-x [scrollbar-width:none]">
+            {categories.map((c) => (
+              <Link key={c.id} href={`/categories/${c.slug}`} className="group flex-shrink-0 snap-start w-36 sm:w-44 bg-white rounded-2xl p-4 text-center border border-[#E9DED2]/50 hover:shadow-md hover:border-[#C5A88D]/50 transition-all">
+                <div className="w-12 h-12 mx-auto mb-3 bg-[#E9DED2]/60 rounded-xl flex items-center justify-center group-hover:bg-[#D6E1D7] transition-colors">
+                  <Gem className="w-6 h-6 text-[#252525]" />
+                </div>
+                <h3 className="text-sm font-semibold text-gray-900 leading-tight">{c.name}</h3>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     ) : null,
 
-    electronics: sectionEnabled('electronics', ['electronics-highlights']) ? (
-      <ProductRail
-        key="electronics"
-        title={cfg('electronics')?.title || 'Electronics Highlights'}
-        subtitle="Gadgets and gear worth your attention"
-        viewAllHref="/categories/electronics"
-        viewAllLabel="Shop Electronics"
-        products={d.electronics.map(toCard)}
-        dark
-      />
+    trending: rail('trending', 'Trending Now', 'What everyone is shopping', '/trending', 'View all', trending.map(toCard)),
+    'new-arrivals': grid('new-arrivals', 'New Arrivals', 'Fresh products just landed', '/new-arrivals', newArrivals.map(toCard)),
+    deals: rail('deals', "Today's Deals", 'Best discounts right now', '/deals', 'Shop deals', deals.map(toCard), true),
+
+    budget: enabled('budget', ['budget-finds', 'shop-under']) && budget499.length ? (
+      <section key="budget" className="py-12 bg-[#D6E1D7]/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-6">
+            <div>
+              <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525]">{cfg('budget')?.title || 'Budget Finds'}</h2>
+              <p className="text-gray-600 text-sm mt-1">Great products, gentle prices</p>
+            </div>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-4 mb-2 [scrollbar-width:none]">
+            {budgetTiers.map((t) => (
+              <Link key={t.max} href={`/products?maxPrice=${t.max}`} className="flex-shrink-0 px-4 py-2 bg-white rounded-full border border-[#E9DED2] text-sm font-medium text-[#252525] hover:border-[#C5A88D] hover:shadow-sm transition-all">
+                {t.label}
+              </Link>
+            ))}
+          </div>
+          <ProductRail title="" subtitle="" viewAllHref="/products?maxPrice=499" viewAllLabel="" products={budget499.map(toCard)} />
+        </div>
+      </section>
     ) : null,
 
-    beauty: sectionEnabled('beauty', ['beauty-lifestyle', 'beauty-and-lifestyle']) ? (
-      <ProductRail
-        key="beauty"
-        title={cfg('beauty')?.title || 'Beauty & Lifestyle'}
-        subtitle="Glow-up essentials and everyday luxuries"
-        viewAllHref="/categories/beauty-personal-care"
-        viewAllLabel="Shop Beauty"
-        products={d.beauty.map(toCard)}
-      />
+    mens: rail('mens', "Men's Fashion", 'Sharp style, honest prices', '/categories/mens-fashion', "Shop men's", mens.map(toCard), true),
+    womens: rail('womens', "Women's Fashion", 'Trendy picks for every mood', '/categories/womens-fashion', "Shop women's", womens.map(toCard)),
+
+    ...Object.fromEntries(
+      themeRails.map((t) => [
+        t.key,
+        rail(t.key, t.title, undefined, t.href, 'Shop now', t.prods.map(toCard)),
+      ])
+    ),
+
+    'editorial-split': enabled('editorial-split', ['shop-the-look', 'build-your-outfit']) && splitCards.length ? (
+      <section key="editorial-split" className="py-14 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {splitCards.map((c) => (
+              <Link key={c.title} href={c.href} className="group relative rounded-3xl overflow-hidden aspect-[16/10] bg-[#E9DED2]">
+                {c.img && <AppImage src={c.img} alt={c.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"  fill sizes="100vw" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <h3 className="text-white font-serif text-2xl font-bold">{c.title}</h3>
+                  <p className="text-white/80 text-sm">{c.sub}</p>
+                  <span className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-white bg-white/15 backdrop-blur px-4 py-2 rounded-full">Explore <ArrowRight className="w-4 h-4" /></span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
     ) : null,
 
-    'new-arrivals': sectionEnabled('new-arrivals', ['new-arrivals']) ? (
-      <ProductRail
-        key="new-arrivals"
-        title={cfg('new-arrivals')?.title || 'New Arrivals'}
-        subtitle="Fresh products just landed"
-        viewAllHref="/new-arrivals"
-        viewAllLabel="View All"
-        products={d.newArrivals.map(toCard)}
-        dark
-      />
-    ) : null,
+    ...Object.fromEntries(
+      catRails.map((c) => [c.key, rail(c.key, c.title, undefined, c.href, 'Shop now', c.prods.map(toCard), c.dark)])
+    ),
 
-    collections: sectionEnabled('collections', ['curated-collections']) ? (
-      <section key="collections" className="py-14 bg-white">
+    collections: enabled('collections', ['curated-collections']) ? (
+      <section key="collections" className="py-14 bg-[#FAF8F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#233D35] mb-2">
-              {cfg('collections')?.title || 'Curated Collections'}
-            </h2>
-            <p className="text-gray-500">Handpicked edits for every mood</p>
+            <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525]">{cfg('collections')?.title || 'Curated Collections'}</h2>
+            <p className="text-gray-500 text-sm mt-1">Handpicked edits for every mood</p>
           </div>
-          {d.collections.length > 0 ? (
+          {collections.length ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {d.collections.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/collections/${c.slug}`}
-                  className="group bg-[#F8F5F0] rounded-2xl p-5 hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100"
-                >
-                  <Sparkles className="w-6 h-6 text-[#C5A46D] mb-3" />
-                  <h3 className="font-semibold text-gray-900 group-hover:text-[#233D35] transition-colors">
-                    {c.name}
-                  </h3>
+              {collections.map((c) => (
+                <Link key={c.id} href={`/collections/${c.slug}`} className="group bg-white rounded-2xl p-5 border border-[#E9DED2]/50 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                  <Sparkles className="w-6 h-6 text-[#C5A88D] mb-3" />
+                  <h3 className="font-semibold text-gray-900 group-hover:text-[#252525] text-sm">{c.name}</h3>
                   <p className="text-xs text-gray-500 mt-1">{c._count.products} products</p>
                 </Link>
               ))}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[
-                { name: 'Festive Edit', slug: 'womens-fashion', emoji: '✨' },
-                { name: 'Street Style', slug: 'mens-fashion', emoji: '🧥' },
-                { name: 'Home Refresh', slug: 'home-kitchen', emoji: '🏡' },
-                { name: 'Tech Essentials', slug: 'electronics', emoji: '⚡' },
-              ].map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/categories/${c.slug}`}
-                  className="group bg-[#F8F5F0] rounded-2xl p-5 hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100 text-center"
-                >
-                  <span className="text-3xl mb-3 block">{c.emoji}</span>
-                  <h3 className="font-semibold text-gray-900 group-hover:text-[#233D35] transition-colors">
-                    {c.name}
-                  </h3>
-                </Link>
-              ))}
-            </div>
-          )}
+          ) : null}
         </div>
       </section>
     ) : null,
 
-    newsletter: sectionEnabled('newsletter') ? (
-      <NewsletterBand
-        key="newsletter"
-        title={cfg('newsletter')?.title || 'Stay in the Loop'}
-        subtitle={cfg('newsletter')?.subtitle}
-      />
+    pinterest: enabled('pinterest', ['pinterest-inspired', 'pinterest-inspired-looks']) && pinterestPosts.length ? (
+      <section key="pinterest" className="py-14 bg-gradient-to-br from-[#E9DED2] to-[#FAF8F5]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <h2 className="text-2xl lg:text-3xl font-bold font-serif text-[#252525]">{cfg('pinterest')?.title || 'Pinterest Inspired Looks'}</h2>
+              <p className="text-gray-600 text-sm">Style ideas you can actually shop</p>
+            </div>
+            <Link href="/pinterest" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#252525] hover:text-[#C5A88D]">View all <ArrowRight className="w-4 h-4" /></Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            {pinterestPosts.map((post) => (
+              <Link key={post.id} href={`/pinterest/${post.slug}`} className="group relative rounded-2xl overflow-hidden bg-gray-200" style={{ aspectRatio: post.id.length % 2 ? '3/4' : '4/5' }}>
+                {post.images[0] && <AppImage src={post.images[0].url} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-4">
+                  <h3 className="text-white font-semibold text-sm line-clamp-2">{post.title}</h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null,
+
+    'recently-viewed': <RecentlyViewedRail key="recently-viewed" />,
+
+    newsletter: enabled('newsletter') ? (
+      <NewsletterBand key="newsletter" title={cfg('newsletter')?.title || 'Stay in the Loop'} subtitle={cfg('newsletter')?.subtitle} />
     ) : null,
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
-      {orderedTypes.map((t) => sections[t] ?? null)}
+      {order.map((t) => sections[t] ?? null)}
       <Footer />
     </div>
   );

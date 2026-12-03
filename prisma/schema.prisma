@@ -281,7 +281,13 @@ model InspirationPost {
   sourceUrl   String?
   isActive    Boolean  @default(true)
   isFeatured  Boolean  @default(false)
+  isTrending  Boolean  @default(false)
   displayOrder Int     @default(0)
+
+  // Discovery
+  pinCategory String?
+  tags        Json?
+  hotspots    Json?
   
   // SEO
   seoTitle       String?
@@ -611,6 +617,23 @@ model AffiliateClick {
   ipAddress String?
   
   @@index([productId, clickedAt])
+}
+
+// First-party analytics events (privacy-conscious, no PII)
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  type      String   // page_view | product_view | affiliate_click | pin_view | pin_save | pin_share | search | hotspot_click
+  path      String?
+  productId String?
+  pinId     String?
+  platform  String?
+  query     String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([createdAt])
+  @@index([productId, createdAt])
+  @@index([platform, createdAt])
 }
 
 // Contact Enquiries

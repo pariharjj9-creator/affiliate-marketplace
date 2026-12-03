@@ -32,7 +32,7 @@ export default function ContactPage() {
       } else {
         alert('Failed to send message. Please try again.');
       }
-    } catch (error) {
+    } catch {
       alert('Failed to send message. Please try again.');
     } finally {
       setLoading(false);
@@ -40,13 +40,13 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-16">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold font-serif mb-4">Contact Us</h1>
-          <p className="text-gray-200">We'd love to hear from you</p>
+          <p className="text-gray-200">We&apos;d love to hear from you</p>
         </div>
       </section>
 
@@ -56,18 +56,18 @@ export default function ContactPage() {
             {/* Contact Info */}
             <div className="space-y-8">
               <div>
-                <h2 className="text-2xl font-bold font-serif text-[#233D35] mb-6">
+                <h2 className="text-2xl font-bold font-serif text-[#252525] mb-6">
                   Get in Touch
                 </h2>
                 <p className="text-gray-600">
-                  Have questions or feedback? Fill out the form and we'll get back to you as soon as possible.
+                  Have questions or feedback? Fill out the form and we&apos;ll get back to you as soon as possible.
                 </p>
               </div>
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 bg-[#E8D5CF] rounded-lg">
-                    <Mail className="w-6 h-6 text-[#233D35]" />
+                  <div className="p-3 bg-[#E9DED2] rounded-lg">
+                    <Mail className="w-6 h-6 text-[#252525]" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Email</h3>
@@ -76,8 +76,8 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="p-3 bg-[#E8D5CF] rounded-lg">
-                    <Phone className="w-6 h-6 text-[#233D35]" />
+                  <div className="p-3 bg-[#E9DED2] rounded-lg">
+                    <Phone className="w-6 h-6 text-[#252525]" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Phone</h3>
@@ -86,8 +86,8 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="p-3 bg-[#E8D5CF] rounded-lg">
-                    <MapPin className="w-6 h-6 text-[#233D35]" />
+                  <div className="p-3 bg-[#E9DED2] rounded-lg">
+                    <MapPin className="w-6 h-6 text-[#252525]" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Location</h3>
@@ -108,11 +108,11 @@ export default function ContactPage() {
                     Message Sent!
                   </h3>
                   <p className="text-gray-600">
-                    Thank you for reaching out. We'll get back to you soon.
+                    Thank you for reaching out. We&apos;ll get back to you soon.
                   </p>
                   <button
                     onClick={() => setSuccess(false)}
-                    className="mt-6 text-[#233D35] font-medium hover:underline"
+                    className="mt-6 text-[#252525] font-medium hover:underline"
                   >
                     Send another message
                   </button>
@@ -128,7 +128,7 @@ export default function ContactPage() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                     />
                   </div>
 
@@ -141,7 +141,7 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                     />
                   </div>
 
@@ -154,7 +154,7 @@ export default function ContactPage() {
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                     />
                   </div>
 
@@ -167,14 +167,14 @@ export default function ContactPage() {
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       rows={5}
                       required
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full flex items-center justify-center gap-2 bg-[#233D35] text-white py-3 rounded-lg hover:bg-[#1a2e27] transition-colors disabled:opacity-50 font-medium"
+                    className="w-full flex items-center justify-center gap-2 bg-[#252525] text-white py-3 rounded-lg hover:bg-[#1C1C1C] transition-colors disabled:opacity-50 font-medium"
                   >
                     <Send className="w-5 h-5" />
                     {loading ? 'Sending...' : 'Send Message'}

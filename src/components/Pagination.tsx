@@ -43,7 +43,7 @@ export default function Pagination({ basePath, params, page, totalPages, total }
             key={p}
             href={href(p)}
             className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium ${
-              p === page ? 'bg-[#233D35] text-white' : 'border border-gray-200 text-gray-600 hover:bg-white'
+              p === page ? 'bg-[#252525] text-white' : 'border border-gray-200 text-gray-600 hover:bg-white'
             }`}
           >
             {p}

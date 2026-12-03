@@ -1,18 +1,19 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft, Plus, X, Copy, ChevronUp, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import ImageUploader from '@/components/admin/ImageUploader';
+import AppImage from '@/components/AppImage';
 
 export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [platforms, setPlatforms] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [platforms, setPlatforms] = useState<{ id: string; name: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [images, setImages] = useState<Array<{ url: string; altText: string }>>([]);
   const [imageInput, setImageInput] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -47,13 +48,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     ogImage: '',
   });
 
-  useEffect(() => {
-    fetchProduct();
-    fetchPlatforms();
-    fetchCategories();
-  }, [id]);
-
-  async function fetchProduct() {
+  const fetchProduct = useCallback(async () => {
     try {
       const response = await fetch(`/api/admin/products/${id}`);
       const data = await response.json();
@@ -89,16 +84,15 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       });
 
       setImages(data.images || []);
-      setSelectedCategories(data.categories?.map((c: any) => c.categoryId) || []);
+      setSelectedCategories(data.categories?.map((c: { categoryId: string }) => c.categoryId) || []);
     } catch (error) {
       console.error('Failed to fetch product:', error);
     } finally {
       setLoading(false);
     }
+  }, [id]);
 
-  };
-
-  async function fetchPlatforms() {
+  const fetchPlatforms = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/platforms');
       const data = await response.json();
@@ -106,10 +100,9 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     } catch (error) {
       console.error('Failed to fetch platforms:', error);
     }
+  }, []);
 
-  };
-
-  async function fetchCategories() {
+  const fetchCategories = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/categories');
       const data = await response.json();
@@ -117,8 +110,15 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     } catch (error) {
       console.error('Failed to fetch categories:', error);
     }
+  }, []);
 
-  };
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      fetchProduct();
+      fetchPlatforms();
+      fetchCategories();
+    });
+  }, [fetchProduct, fetchPlatforms, fetchCategories]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -237,7 +237,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -280,7 +280,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   onChange={handleChange}
                   onBlur={generateSlug}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -295,7 +295,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                     value={formData.slug}
                     onChange={handleChange}
                     required
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                   />
                   <button
                     type="button"
@@ -316,7 +316,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="sku"
                   value={formData.sku}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -329,7 +329,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   value={formData.platformId}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 >
                   <option value="">Select Platform</option>
                   {platforms.map((platform) => (
@@ -350,7 +350,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 name="shortDescription"
                 value={formData.shortDescription}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
 
@@ -363,7 +363,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 value={formData.fullDescription}
                 onChange={handleChange}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -381,7 +381,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="originalPrice"
                   value={formData.originalPrice}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -394,7 +394,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="currentPrice"
                   value={formData.currentPrice}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -407,7 +407,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="discount"
                   value={formData.discount}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
             </div>
@@ -423,12 +423,12 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   value={imageInput}
                   onChange={(e) => setImageInput(e.target.value)}
                   placeholder="Enter image URL"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
                 <button
                   type="button"
                   onClick={addImage}
-                  className="px-4 py-2 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors"
+                  className="px-4 py-2 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -439,11 +439,11 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {images.map((image, index) => (
                     <div key={index} className="relative group">
-                      <img
+                      <AppImage
                         src={image.url}
                         alt={`Product image ${index + 1}`}
                         className="w-full aspect-square object-cover rounded-lg"
-                      />
+                       fill sizes="100vw" />
                       <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         {index > 0 && (
                           <button
@@ -469,7 +469,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                           <button
                             type="button"
                             onClick={() => setMainImage(index)}
-                            className="p-1 bg-[#233D35] text-white rounded-full"
+                            className="p-1 bg-[#252525] text-white rounded-full"
                             title="Set as main"
                           >
                             <span className="text-xs font-bold">★</span>
@@ -485,7 +485,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                         </button>
                       </div>
                       {index === 0 && (
-                        <span className="absolute bottom-2 left-2 px-2 py-1 bg-[#233D35] text-white text-xs rounded">
+                        <span className="absolute bottom-2 left-2 px-2 py-1 bg-[#252525] text-white text-xs rounded">
                           Main
                         </span>
                       )}
@@ -509,7 +509,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                     type="checkbox"
                     checked={selectedCategories.includes(category.id)}
                     onChange={() => toggleCategory(category.id)}
-                    className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                    className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                   />
                   <span className="text-sm">{category.name}</span>
                 </label>
@@ -531,7 +531,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   value={formData.availableSizes}
                   onChange={handleChange}
                   placeholder="S, M, L, XL"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -545,7 +545,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   value={formData.availableColors}
                   onChange={handleChange}
                   placeholder="Red, Blue, Black"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
             </div>
@@ -560,7 +560,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 onChange={handleChange}
                 rows={3}
                 placeholder="Premium quality&#10;Free shipping&#10;1 year warranty"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
 
@@ -574,7 +574,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 onChange={handleChange}
                 rows={6}
                 placeholder='{"material": "Cotton", "weight": "200g", "dimensions": "30x20x10"}'
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none font-mono text-sm"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none font-mono text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Enter valid JSON format for product specifications</p>
             </div>
@@ -594,7 +594,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   value={formData.affiliateUrl}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -607,7 +607,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="originalUrl"
                   value={formData.originalUrl}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
 
@@ -621,7 +621,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   value={formData.customCtaText}
                   onChange={handleChange}
                   placeholder="Shop on Amazon"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
                 />
               </div>
             </div>
@@ -637,7 +637,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="isFeatured"
                   checked={formData.isFeatured}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                  className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                 />
                 <span className="text-sm">Featured</span>
               </label>
@@ -648,7 +648,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="isTrending"
                   checked={formData.isTrending}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                  className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                 />
                 <span className="text-sm">Trending</span>
               </label>
@@ -659,7 +659,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="isBestDeal"
                   checked={formData.isBestDeal}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                  className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                 />
                 <span className="text-sm">Best Deal</span>
               </label>
@@ -670,7 +670,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   name="isNewArrival"
                   checked={formData.isNewArrival}
                   onChange={handleChange}
-                  className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                  className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                 />
                 <span className="text-sm">New Arrival</span>
               </label>
@@ -687,7 +687,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="PUBLISHED">Published</option>
@@ -704,7 +704,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 name="displayPriority"
                 value={formData.displayPriority}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -720,7 +720,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 bg-[#233D35] text-white px-6 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#252525] text-white px-6 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Product'}

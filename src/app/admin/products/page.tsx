@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Search, Filter, MoreVertical } from 'lucide-react';
+import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import Link from 'next/link';
+import AppImage from '@/components/AppImage';
 
 interface Product {
   id: string;
@@ -108,7 +109,7 @@ export default function ProductsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -119,7 +120,7 @@ export default function ProductsPage() {
         <h1 className="text-3xl font-bold text-gray-900">Products</h1>
         <Link
           href="/admin/products/new"
-          className="flex items-center gap-2 bg-[#233D35] text-white px-4 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors"
+          className="flex items-center gap-2 bg-[#252525] text-white px-4 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Product
@@ -136,13 +137,13 @@ export default function ProductsPage() {
               placeholder="Search products..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
           >
             <option value="all">All Status</option>
             <option value="PUBLISHED">Published</option>
@@ -172,7 +173,7 @@ export default function ProductsPage() {
                     type="checkbox"
                     checked={selectedProducts.size === filteredProducts.length && filteredProducts.length > 0}
                     onChange={toggleSelectAll}
-                    className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                    className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                   />
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
@@ -203,17 +204,17 @@ export default function ProductsPage() {
                       type="checkbox"
                       checked={selectedProducts.has(product.id)}
                       onChange={() => toggleSelect(product.id)}
-                      className="w-4 h-4 text-[#233D35] rounded focus:ring-[#233D35]"
+                      className="w-4 h-4 text-[#252525] rounded focus:ring-[#252525]"
                     />
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
                       {product.images[0] && (
-                        <img
+                        <AppImage
                           src={product.images[0].url}
                           alt={product.name}
                           className="w-12 h-12 rounded-lg object-cover"
-                        />
+                         width={48} height={48} />
                       )}
                       <div>
                         <p className="font-medium text-gray-900 line-clamp-1">
@@ -281,7 +282,7 @@ export default function ProductsPage() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/products/${product.id}`}
-                        className="p-2 text-gray-600 hover:text-[#233D35] hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 text-gray-600 hover:text-[#252525] hover:bg-gray-100 rounded-lg transition-colors"
                       >
                         <Edit className="w-4 h-4" />
                       </Link>

@@ -58,11 +58,11 @@ export default async function ProductsPage({
   const { products, total, platforms, categories } = await getAllProducts(params);
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-14">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl lg:text-4xl font-bold font-serif mb-2">
             All Products
@@ -77,7 +77,7 @@ export default async function ProductsPage({
                 type="text"
                 name="q"
                 placeholder="Search products, brands, categories..."
-                className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#C5A88D]"
               />
             </div>
           </form>
@@ -110,7 +110,7 @@ export default async function ProductsPage({
               <p className="text-gray-500 mb-6">Try adjusting your filters or search terms.</p>
               <Link
                 href="/products"
-                className="inline-flex items-center px-6 py-3 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] transition-colors text-sm font-medium"
+                className="inline-flex items-center px-6 py-3 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] transition-colors text-sm font-medium"
               >
                 Clear all filters
               </Link>

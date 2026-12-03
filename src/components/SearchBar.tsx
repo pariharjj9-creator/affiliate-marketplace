@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Search, X, Loader2, Clock, ArrowRight } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
+import { trackEvent } from '@/lib/analytics';
+import AppImage from '@/components/AppImage';
 
 interface SuggestionProduct {
   id: string;
@@ -26,10 +28,19 @@ interface SuggestionPlatform {
   slug: string;
 }
 
+interface SuggestionPin {
+  id: string;
+  title: string;
+  slug: string;
+  pinCategory: string | null;
+  image: string | null;
+}
+
 interface Suggestions {
   products: SuggestionProduct[];
   categories: SuggestionCategory[];
   platforms: SuggestionPlatform[];
+  pins?: SuggestionPin[];
 }
 
 const RECENT_KEY = 'recentSearches';
@@ -117,12 +128,16 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
     suggestions.platforms.forEach((p) =>
       flatItems.push({ type: 'platform', href: `/${p.slug}`, label: p.name })
     );
+    suggestions.pins?.forEach((p) =>
+      flatItems.push({ type: 'pin', href: `/pinterest/${p.slug}`, label: p.title })
+    );
   }
 
   const goToSearch = (term?: string) => {
     const q = (term ?? query).trim();
     if (!q) return;
     addRecentSearch(q);
+    trackEvent({ type: 'search', query: q });
     setOpen(false);
     onNavigate?.();
     router.push(`/search?q=${encodeURIComponent(q)}`);
@@ -155,7 +170,8 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
     suggestions &&
     (suggestions.products.length > 0 ||
       suggestions.categories.length > 0 ||
-      suggestions.platforms.length > 0);
+      suggestions.platforms.length > 0 ||
+      (suggestions.pins?.length ?? 0) > 0);
 
   return (
     <div ref={wrapRef} className="relative w-full">
@@ -173,9 +189,10 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder="Search products, categories, platforms..."
-          className={`w-full pl-9 pr-16 ${large ? 'py-3.5 text-base' : 'py-2.5 text-sm'} bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233D35] focus:border-transparent focus:bg-white transition`}
+          className={`w-full pl-9 pr-16 ${large ? 'py-3.5 text-base' : 'py-2.5 text-sm'} bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#252525] focus:border-transparent focus:bg-white transition`}
           role="combobox"
           aria-expanded={open}
+          aria-controls="searchbar-suggestions"
           aria-label="Search products"
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -198,7 +215,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
 
       {/* Suggestions dropdown */}
       {open && (query.trim().length >= 2 || recent.length > 0) && (
-        <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 z-[60] overflow-hidden max-h-[70vh] overflow-y-auto">
+        <div id="searchbar-suggestions" role="listbox" className="absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 z-[60] overflow-hidden max-h-[70vh] overflow-y-auto">
           {!query.trim() && recent.length > 0 && (
             <div className="p-3">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 mb-2 flex items-center gap-1">
@@ -224,7 +241,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                   {suggestions!.products.length > 0 && (
                     <div className="mb-1">
                       <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1">Products</p>
-                      {suggestions!.products.map((p, i) => {
+                      {suggestions!.products.map((p) => {
                         const idx = flatItems.findIndex((f) => f.href === `/products/${p.slug}` && f.type === 'product');
                         return (
                           <Link
@@ -235,11 +252,11 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                               setOpen(false);
                               onNavigate?.();
                             }}
-                            className={`flex items-center gap-3 px-2 py-2 rounded-lg ${activeIndex === idx ? 'bg-[#233D35]/5' : 'hover:bg-gray-50'}`}
+                            className={`flex items-center gap-3 px-2 py-2 rounded-lg ${activeIndex === idx ? 'bg-[#252525]/5' : 'hover:bg-gray-50'}`}
                           >
                             <div className="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0">
                               {p.image ? (
-                                <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                                <AppImage src={p.image} alt={p.name} className="w-full h-full object-cover"  fill sizes="100vw" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
                                   <Search className="w-4 h-4 text-gray-300" />
@@ -251,7 +268,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                               <p className="text-xs text-gray-500">{p.platform.name}</p>
                             </div>
                             {p.currentPrice != null && (
-                              <p className="text-sm font-semibold text-[#233D35] flex-shrink-0">{formatPrice(p.currentPrice)}</p>
+                              <p className="text-sm font-semibold text-[#252525] flex-shrink-0">{formatPrice(p.currentPrice)}</p>
                             )}
                           </Link>
                         );
@@ -272,9 +289,43 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                               setOpen(false);
                               onNavigate?.();
                             }}
-                            className={`block px-2 py-2 text-sm text-gray-700 rounded-lg ${activeIndex === idx ? 'bg-[#233D35]/5' : 'hover:bg-gray-50'}`}
+                            className={`block px-2 py-2 text-sm text-gray-700 rounded-lg ${activeIndex === idx ? 'bg-[#252525]/5' : 'hover:bg-gray-50'}`}
                           >
                             {c.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {suggestions!.pins && suggestions!.pins.length > 0 && (
+                    <div className="mb-1">
+                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1">Inspiration</p>
+                      {suggestions!.pins.map((p) => {
+                        const idx = flatItems.findIndex((f) => f.href === `/pinterest/${p.slug}`);
+                        return (
+                          <Link
+                            key={p.id}
+                            href={`/pinterest/${p.slug}`}
+                            onClick={() => {
+                              addRecentSearch(query.trim());
+                              setOpen(false);
+                              onNavigate?.();
+                            }}
+                            className={`flex items-center gap-3 px-2 py-2 rounded-lg ${activeIndex === idx ? 'bg-[#252525]/5' : 'hover:bg-gray-50'}`}
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0">
+                              {p.image ? (
+                                <AppImage src={p.image} alt={p.title} className="w-full h-full object-cover"  fill sizes="100vw" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center">
+                                  <Search className="w-4 h-4 text-gray-300" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-gray-900 truncate">{p.title}</p>
+                              <p className="text-xs text-[#E60023]">{p.pinCategory || 'Inspiration'}</p>
+                            </div>
                           </Link>
                         );
                       })}
@@ -294,7 +345,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                               setOpen(false);
                               onNavigate?.();
                             }}
-                            className={`block px-2 py-2 text-sm text-gray-700 rounded-lg ${activeIndex === idx ? 'bg-[#233D35]/5' : 'hover:bg-gray-50'}`}
+                            className={`block px-2 py-2 text-sm text-gray-700 rounded-lg ${activeIndex === idx ? 'bg-[#252525]/5' : 'hover:bg-gray-50'}`}
                           >
                             {p.name}
                           </Link>
@@ -304,7 +355,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                   )}
                   <button
                     onClick={() => goToSearch()}
-                    className="w-full text-left px-3 py-2.5 mt-1 text-sm font-medium text-[#233D35] bg-[#233D35]/5 hover:bg-[#233D35]/10 rounded-lg flex items-center justify-between"
+                    className="w-full text-left px-3 py-2.5 mt-1 text-sm font-medium text-[#252525] bg-[#252525]/5 hover:bg-[#252525]/10 rounded-lg flex items-center justify-between"
                   >
                     See all results for &quot;{query.trim()}&quot;
                     <ArrowRight className="w-4 h-4" />
@@ -315,7 +366,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                   <p className="text-sm text-gray-500">No matches for &quot;{query.trim()}&quot;</p>
                   <button
                     onClick={() => goToSearch()}
-                    className="mt-2 text-sm font-medium text-[#233D35] hover:underline"
+                    className="mt-2 text-sm font-medium text-[#252525] hover:underline"
                   >
                     Search all products
                   </button>

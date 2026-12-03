@@ -1,22 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --primary: #233D35;
-  --secondary: #E8D5CF;
-  --accent: #C5A46D;
-  --background: #F8F5F0;
+  --primary: #252525;
+  --secondary: #E9DED2;
+  --accent: #C5A88D;
+  --background: #FAF8F5;
   --card-background: #FFFFFF;
   --text: #252525;
   --heading: #252525;
   --header-bg: #FFFFFF;
-  --footer-bg: #233D35;
+  --footer-bg: #252525;
+  --sage: #D6E1D7;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
+  overflow-x: clip;
   background-color: var(--background);
   color: var(--text);
   font-family: var(--font-inter), sans-serif;

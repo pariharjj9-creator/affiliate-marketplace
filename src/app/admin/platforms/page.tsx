@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import Link from 'next/link';
+import AppImage from '@/components/AppImage';
 
 interface Platform {
   id: string;
@@ -19,10 +20,6 @@ export default function PlatformsPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    fetchPlatforms();
-  }, []);
-
   async function fetchPlatforms() {
     try {
       const response = await fetch('/api/admin/platforms');
@@ -33,8 +30,11 @@ export default function PlatformsPage() {
     } finally {
       setLoading(false);
     }
-
   };
+
+  useEffect(() => {
+    void Promise.resolve().then(fetchPlatforms);
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this platform?')) return;
@@ -61,7 +61,7 @@ export default function PlatformsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -72,7 +72,7 @@ export default function PlatformsPage() {
         <h1 className="text-3xl font-bold text-gray-900">Platforms</h1>
         <Link
           href="/admin/platforms/new"
-          className="flex items-center gap-2 bg-[#233D35] text-white px-4 py-2 rounded-lg hover:bg-[#1a2e27] transition-colors"
+          className="flex items-center gap-2 bg-[#252525] text-white px-4 py-2 rounded-lg hover:bg-[#1C1C1C] transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Platform
@@ -88,7 +88,7 @@ export default function PlatformsPage() {
               placeholder="Search platforms..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#233D35] focus:border-transparent outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#252525] focus:border-transparent outline-none"
             />
           </div>
         </div>
@@ -120,11 +120,11 @@ export default function PlatformsPage() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       {platform.logo && (
-                        <img
+                        <AppImage
                           src={platform.logo}
                           alt={platform.name}
                           className="w-10 h-10 rounded-lg object-cover"
-                        />
+                         width={40} height={40} />
                       )}
                       <div>
                         <p className="font-medium text-gray-900">
@@ -157,7 +157,7 @@ export default function PlatformsPage() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/platforms/${platform.id}`}
-                        className="p-2 text-gray-600 hover:text-[#233D35] hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 text-gray-600 hover:text-[#252525] hover:bg-gray-100 rounded-lg transition-colors"
                       >
                         <Edit className="w-4 h-4" />
                       </Link>

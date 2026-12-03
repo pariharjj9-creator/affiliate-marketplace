@@ -21,7 +21,7 @@ export async function PUT(req: NextRequest) {
 
   await prisma.$transaction([
     prisma.navigationItem.deleteMany({ where: { menuId } }),
-    ...items.map((it: any, i: number) =>
+    ...items.map((it: { label: string; link: string; order?: number; isNewTab?: boolean }, i: number) =>
       prisma.navigationItem.create({
         data: { menuId, label: it.label, link: it.link, order: it.order ?? i, isNewTab: !!it.isNewTab },
       })

@@ -96,18 +96,18 @@ export default async function SubcategoryPage({
   const { category, subcategory, products, total, platforms, siblings } = data;
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0]">
+    <div className="min-h-screen bg-[#FAF8F5]">
       <Header />
 
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <nav className="flex items-center gap-2 text-sm text-gray-600">
-            <Link href="/" className="hover:text-[#233D35]">Home</Link>
+            <Link href="/" className="hover:text-[#252525]">Home</Link>
             <span>/</span>
-            <Link href="/categories" className="hover:text-[#233D35]">Categories</Link>
+            <Link href="/categories" className="hover:text-[#252525]">Categories</Link>
             <span>/</span>
-            <Link href={`/categories/${category.slug}`} className="hover:text-[#233D35]">
+            <Link href={`/categories/${category.slug}`} className="hover:text-[#252525]">
               {category.name}
             </Link>
             <span>/</span>
@@ -117,7 +117,7 @@ export default async function SubcategoryPage({
       </div>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#233D35] to-[#1a2e27] text-white py-14">
+      <section className="bg-gradient-to-br from-[#252525] to-[#1C1C1C] text-white py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl lg:text-4xl font-bold font-serif mb-2">
             {subcategory.name}
@@ -135,7 +135,7 @@ export default async function SubcategoryPage({
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/categories/${category.slug}/${subcategory.slug}`}
-                className="px-4 py-2 bg-[#233D35] text-white rounded-lg text-sm font-medium"
+                className="px-4 py-2 bg-[#252525] text-white rounded-lg text-sm font-medium"
               >
                 {subcategory.name}
               </Link>
@@ -143,7 +143,7 @@ export default async function SubcategoryPage({
                 <Link
                   key={s.slug}
                   href={`/categories/${category.slug}/${s.slug}`}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-[#233D35] hover:text-white transition-colors"
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-[#252525] hover:text-white transition-colors"
                 >
                   {s.name}
                 </Link>

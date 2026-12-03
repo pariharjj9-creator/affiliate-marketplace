@@ -2,9 +2,17 @@
 
 import CrudPage from '@/components/admin/CrudPage';
 
+type AffiliateRow = {
+  id: string;
+  platform: string;
+  url: string;
+  trackingId: string | null;
+  isActive: boolean;
+};
+
 export default function AffiliatePage() {
   return (
-    <CrudPage
+    <CrudPage<AffiliateRow>
       title="Affiliate Links"
       endpoint="/api/admin/affiliate"
       createLabel="Add Link"
@@ -16,7 +24,7 @@ export default function AffiliatePage() {
       ]}
       columns={[
         { key: 'platform', label: 'Platform' },
-        { key: 'url', label: 'URL', render: (r) => <a href={r.url} target="_blank" rel="noreferrer" className="text-[#233D35] hover:underline truncate block max-w-[260px]">{r.url}</a> },
+        { key: 'url', label: 'URL', render: (r) => <a href={r.url} target="_blank" rel="noreferrer" className="text-[#252525] hover:underline truncate block max-w-[260px]">{r.url}</a> },
         { key: 'trackingId', label: 'Tracking ID' },
         { key: 'isActive', label: 'Active', render: (r) => (r.isActive ? 'Yes' : 'No') },
       ]}

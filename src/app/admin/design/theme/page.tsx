@@ -3,22 +3,46 @@
 import { useState, useEffect } from 'react';
 import { Save, RotateCcw, Palette } from 'lucide-react';
 
+interface ThemeRecord {
+  id: string;
+  isActive?: boolean;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  cardBackground: string;
+  textColor: string;
+  headingColor: string;
+  headerBackground: string;
+  footerBackground: string;
+  headingFont: string;
+  bodyFont: string;
+  sectionSpacing: number;
+  containerWidth: number;
+  buttonRadius: number;
+  cardRadius: number;
+  cardShadow: string;
+  mobileColumns: number;
+  tabletColumns: number;
+  desktopColumns: number;
+  imageAspectRatio: string;
+  enableAnimations: boolean;
+}
+
 export default function ThemeCustomizerPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [themes, setThemes] = useState<any[]>([]);
-  const [selectedTheme, setSelectedTheme] = useState<string>('');
 
-  const [themeData, setThemeData] = useState({
-    primaryColor: '#233D35',
-    secondaryColor: '#E8D5CF',
-    accentColor: '#C5A46D',
-    backgroundColor: '#F8F5F0',
+  const [themeData, setThemeData] = useState<Omit<ThemeRecord, 'id' | 'isActive'>>({
+    primaryColor: '#252525',
+    secondaryColor: '#E9DED2',
+    accentColor: '#C5A88D',
+    backgroundColor: '#FAF8F5',
     cardBackground: '#FFFFFF',
     textColor: '#252525',
     headingColor: '#252525',
     headerBackground: '#FFFFFF',
-    footerBackground: '#233D35',
+    footerBackground: '#252525',
     headingFont: 'Playfair Display',
     bodyFont: 'Inter',
     sectionSpacing: 80,
@@ -40,11 +64,9 @@ export default function ThemeCustomizerPage() {
   async function fetchThemes() {
     try {
       const response = await fetch('/api/admin/design/themes');
-      const data = await response.json();
-      setThemes(data);
-      const activeTheme = data.find((t: any) => t.isActive);
+      const data: ThemeRecord[] = await response.json();
+      const activeTheme = data.find((t) => t.isActive);
       if (activeTheme) {
-        setSelectedTheme(activeTheme.id);
         setThemeData({
           primaryColor: activeTheme.primaryColor,
           secondaryColor: activeTheme.secondaryColor,
@@ -106,15 +128,15 @@ export default function ThemeCustomizerPage() {
 
   const handleReset = () => {
     setThemeData({
-      primaryColor: '#233D35',
-      secondaryColor: '#E8D5CF',
-      accentColor: '#C5A46D',
-      backgroundColor: '#F8F5F0',
+      primaryColor: '#252525',
+      secondaryColor: '#E9DED2',
+      accentColor: '#C5A88D',
+      backgroundColor: '#FAF8F5',
       cardBackground: '#FFFFFF',
       textColor: '#252525',
       headingColor: '#252525',
       headerBackground: '#FFFFFF',
-      footerBackground: '#233D35',
+      footerBackground: '#252525',
       headingFont: 'Playfair Display',
       bodyFont: 'Inter',
       sectionSpacing: 80,
@@ -133,7 +155,7 @@ export default function ThemeCustomizerPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#233D35]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#252525]"></div>
       </div>
     );
   }
@@ -153,7 +175,7 @@ export default function ThemeCustomizerPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 bg-[#233D35] text-white px-4 py-2 rounded-lg hover:bg-[#1a2e27] disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#252525] text-white px-4 py-2 rounded-lg hover:bg-[#1C1C1C] disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Theme'}
@@ -355,7 +377,7 @@ export default function ThemeCustomizerPage() {
                 type="checkbox"
                 checked={themeData.enableAnimations}
                 onChange={(e) => setThemeData({ ...themeData, enableAnimations: e.target.checked })}
-                className="w-4 h-4 text-[#233D35] rounded"
+                className="w-4 h-4 text-[#252525] rounded"
               />
               <span className="text-sm font-medium text-gray-700">Enable Animations</span>
             </label>

@@ -3,6 +3,15 @@
 import { useEffect, useState } from 'react';
 import CrudPage from '@/components/admin/CrudPage';
 
+type UserRow = {
+  id: string;
+  name: string;
+  email: string;
+  role?: { name: string } | null;
+  isActive: boolean;
+  lastLogin: string | null;
+};
+
 export default function UsersPage() {
   const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => {
@@ -10,7 +19,7 @@ export default function UsersPage() {
   }, []);
 
   return (
-    <CrudPage
+    <CrudPage<UserRow>
       title="Admin Users"
       endpoint="/api/admin/users"
       createLabel="Add User"

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
 import ImageUploader from './ImageUploader';
+import AppImage from '@/components/AppImage';
 
 export interface FieldDef {
   name: string;
@@ -12,21 +13,29 @@ export interface FieldDef {
   required?: boolean;
 }
 
-interface CrudPageProps {
+export type CrudRow = { id: string } & Record<string, unknown>;
+
+interface CrudPageProps<T extends CrudRow> {
   title: string;
   endpoint: string;
   fields: FieldDef[];
-  columns: { key: string; label: string; render?: (row: any) => React.ReactNode }[];
+  columns: { key: string; label: string; render?: (row: T) => React.ReactNode }[];
   dataKey?: string;
   createLabel?: string;
 }
 
-export default function CrudPage({ title, endpoint, fields, columns, dataKey, createLabel = 'Add New' }: CrudPageProps) {
-  const [rows, setRows] = useState<any[]>([]);
+const inputValue = (v: unknown): string => {
+  if (v == null) return '';
+  if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
+  return '';
+};
+
+export default function CrudPage<T extends CrudRow = CrudRow>({ title, endpoint, fields, columns, dataKey, createLabel = 'Add New' }: CrudPageProps<T>) {
+  const [rows, setRows] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<T | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<Record<string, any>>({});
+  const [form, setForm] = useState<Record<string, unknown>>({});
   const [error, setError] = useState('');
 
   const load = async () => {
@@ -50,14 +59,14 @@ export default function CrudPage({ title, endpoint, fields, columns, dataKey, cr
 
   const openCreate = () => {
     setEditing(null);
-    const init: Record<string, any> = {};
+    const init: Record<string, unknown> = {};
     fields.forEach((f) => (init[f.name] = f.type === 'checkbox' ? true : ''));
     setForm(init);
     setShowForm(true);
     setError('');
   };
 
-  const openEdit = (row: any) => {
+  const openEdit = (row: T) => {
     setEditing(row);
     setForm({ ...row });
     setShowForm(true);
@@ -67,7 +76,7 @@ export default function CrudPage({ title, endpoint, fields, columns, dataKey, cr
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const payload: Record<string, any> = {};
+    const payload: Record<string, unknown> = {};
     fields.forEach((f) => {
       let v = form[f.name];
       if (f.type === 'checkbox') v = !!v;
@@ -104,7 +113,7 @@ export default function CrudPage({ title, endpoint, fields, columns, dataKey, cr
         <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-[#233D35] text-white rounded-lg hover:bg-[#1a2e27] text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-[#252525] text-white rounded-lg hover:bg-[#1C1C1C] text-sm font-medium"
         >
           <Plus className="w-4 h-4" /> {createLabel}
         </button>
@@ -135,7 +144,7 @@ export default function CrudPage({ title, endpoint, fields, columns, dataKey, cr
                   ))}
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(row)} className="p-1.5 text-gray-500 hover:text-[#233D35]"><Pencil className="w-4 h-4" /></button>
+                      <button onClick={() => openEdit(row)} className="p-1.5 text-gray-500 hover:text-[#252525]"><Pencil className="w-4 h-4" /></button>
                       <button onClick={() => remove(row.id)} className="p-1.5 text-gray-500 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   </td>
@@ -155,33 +164,36 @@ export default function CrudPage({ title, endpoint, fields, columns, dataKey, cr
             </div>
             <form onSubmit={save} className="p-6 space-y-4">
               {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
-              {fields.map((f) => (
+              {fields.map((f) => {
+                const fv = form[f.name];
+                const fvStr = typeof fv === 'string' ? fv : '';
+                return (
                 <div key={f.name}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{f.label}</label>
                   {f.type === 'image' ? (
                     <div className="space-y-2">
                       <input
                         type="url"
-                        value={form[f.name] ?? ''}
+                        value={inputValue(fv)}
                         onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
                         placeholder="Or paste image URL"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                       />
-                      {form[f.name] && (
-                        <img src={form[f.name]} alt="preview" className="h-20 rounded-lg object-cover" />
+                      {fvStr && (
+                        <AppImage src={fvStr} alt="preview" className="h-20 rounded-lg object-cover"  width={320} height={80} />
                       )}
                       <ImageUploader folder="media" onUploaded={(url) => setForm({ ...form, [f.name]: url })} />
                     </div>
                   ) : f.type === 'textarea' ? (
                     <textarea
-                      value={form[f.name] ?? ''}
+                      value={inputValue(fv)}
                       onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#233D35] focus:border-transparent"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#252525] focus:border-transparent"
                     />
                   ) : f.type === 'select' ? (
                     <select
-                      value={form[f.name] ?? ''}
+                      value={inputValue(fv)}
                       onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                     >
@@ -191,24 +203,25 @@ export default function CrudPage({ title, endpoint, fields, columns, dataKey, cr
                   ) : f.type === 'checkbox' ? (
                     <input
                       type="checkbox"
-                      checked={!!form[f.name]}
+                      checked={!!fv}
                       onChange={(e) => setForm({ ...form, [f.name]: e.target.checked })}
-                      className="w-4 h-4 accent-[#233D35]"
+                      className="w-4 h-4 accent-[#252525]"
                     />
                   ) : (
                     <input
                       type={f.type === 'number' ? 'number' : f.type === 'url' ? 'url' : 'text'}
-                      value={form[f.name] ?? ''}
+                      value={inputValue(fv)}
                       onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
                       required={f.required}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#233D35] focus:border-transparent"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#252525] focus:border-transparent"
                     />
                   )}
                 </div>
-              ))}
+                );
+              })}
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowForm(false)} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-600">Cancel</button>
-                <button type="submit" className="flex-1 px-4 py-2 bg-[#233D35] text-white rounded-lg text-sm font-medium hover:bg-[#1a2e27]">Save</button>
+                <button type="submit" className="flex-1 px-4 py-2 bg-[#252525] text-white rounded-lg text-sm font-medium hover:bg-[#1C1C1C]">Save</button>
               </div>
             </form>
           </div>

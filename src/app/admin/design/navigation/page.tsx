@@ -18,7 +18,7 @@ export default function NavigationPage() {
       setMenus(data);
       if (data.length) {
         setActiveMenu(data[0].id);
-        setItems(data[0].items.map((i: any) => ({ label: i.label, link: i.link, order: i.order, isNewTab: i.isNewTab })));
+        setItems(data[0].items.map((i: NavItem) => ({ label: i.label, link: i.link, order: i.order, isNewTab: i.isNewTab })));
       }
     });
   }, []);
@@ -49,7 +49,7 @@ export default function NavigationPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Navigation</h1>
-        <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-[#233D35] text-white rounded-lg text-sm font-medium disabled:opacity-50">
+        <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-[#252525] text-white rounded-lg text-sm font-medium disabled:opacity-50">
           <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Menu'}
         </button>
       </div>
@@ -60,7 +60,7 @@ export default function NavigationPage() {
           <button
             key={m.id}
             onClick={() => selectMenu(m)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${activeMenu === m.id ? 'bg-[#233D35] text-white' : 'bg-white border border-gray-200 text-gray-600'}`}
+            className={`px-4 py-2 rounded-lg text-sm font-medium ${activeMenu === m.id ? 'bg-[#252525] text-white' : 'bg-white border border-gray-200 text-gray-600'}`}
           >
             {m.name}
           </button>
@@ -75,13 +75,13 @@ export default function NavigationPage() {
               <input value={it.label} onChange={(e) => update(i, { label: e.target.value })} placeholder="Label" className="w-40 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
               <input value={it.link} onChange={(e) => update(i, { link: e.target.value })} placeholder="/link" className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
               <label className="flex items-center gap-1 text-xs text-gray-500 whitespace-nowrap">
-                <input type="checkbox" checked={it.isNewTab} onChange={(e) => update(i, { isNewTab: e.target.checked })} className="accent-[#233D35]" /> New tab
+                <input type="checkbox" checked={it.isNewTab} onChange={(e) => update(i, { isNewTab: e.target.checked })} className="accent-[#252525]" /> New tab
               </label>
               <button onClick={() => setItems((p) => p.filter((_, idx) => idx !== i))} className="p-2 text-gray-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
         </div>
-        <button onClick={() => setItems((p) => [...p, { label: '', link: '/', order: p.length, isNewTab: false }])} className="mt-4 flex items-center gap-2 text-sm text-[#233D35] font-medium">
+        <button onClick={() => setItems((p) => [...p, { label: '', link: '/', order: p.length, isNewTab: false }])} className="mt-4 flex items-center gap-2 text-sm text-[#252525] font-medium">
           <Plus className="w-4 h-4" /> Add Item
         </button>
       </div>

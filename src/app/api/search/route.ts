@@ -5,10 +5,10 @@ export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get('q')?.trim();
 
   if (!q || q.length < 2) {
-    return NextResponse.json({ products: [], categories: [], platforms: [] });
+    return NextResponse.json({ products: [], categories: [], platforms: [], pins: [] });
   }
 
-  const [products, categories, platforms] = await Promise.all([
+  const [products, categories, platforms, pins] = await Promise.all([
     prisma.product.findMany({
       where: {
         status: 'PUBLISHED',
@@ -45,6 +45,25 @@ export async function GET(request: NextRequest) {
       },
       take: 3,
     }),
+    prisma.inspirationPost.findMany({
+      where: {
+        isActive: true,
+        OR: [
+          { title: { contains: q, mode: 'insensitive' } },
+          { description: { contains: q, mode: 'insensitive' } },
+          { pinCategory: { contains: q, mode: 'insensitive' } },
+        ],
+      },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        pinCategory: true,
+        images: { orderBy: { order: 'asc' }, take: 1, select: { url: true } },
+      },
+      orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }],
+      take: 6,
+    }),
   ]);
 
   return NextResponse.json({
@@ -59,5 +78,12 @@ export async function GET(request: NextRequest) {
     })),
     categories: categories.map((c) => ({ name: c.name, slug: c.slug, parentId: c.parentId })),
     platforms: platforms.map((p) => ({ name: p.name, slug: p.slug })),
+    pins: pins.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      pinCategory: p.pinCategory,
+      image: p.images[0]?.url || null,
+    })),
   });
 }

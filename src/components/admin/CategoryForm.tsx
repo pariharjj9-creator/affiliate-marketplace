@@ -5,30 +5,52 @@ import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import ImageUploader from './ImageUploader';
+import AppImage from '@/components/AppImage';
 
-const EMPTY = {
+interface CategoryRecord {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  isActive: boolean;
+  displayOrder: number;
+  image: string | null;
+  desktopBanner: string | null;
+  mobileBanner: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  seoKeywords: string | null;
+}
+
+type CategoryFormData = Omit<CategoryRecord, 'id'>;
+
+const EMPTY: CategoryFormData = {
   name: '', slug: '', description: '', parentId: '', isActive: true, displayOrder: 0,
   image: '', desktopBanner: '', mobileBanner: '', seoTitle: '', seoDescription: '', seoKeywords: '',
 };
 
+type ImageField = 'image' | 'desktopBanner' | 'mobileBanner';
+
 export default function CategoryForm({ categoryId }: { categoryId?: string }) {
   const router = useRouter();
-  const [form, setForm] = useState<any>(EMPTY);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [form, setForm] = useState<CategoryFormData>(EMPTY);
+  const [categories, setCategories] = useState<CategoryRecord[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     fetch('/api/admin/categories').then((r) => r.json()).then(setCategories);
     if (categoryId) {
-      fetch('/api/admin/categories').then((r) => r.json()).then((cats) => {
-        const c = cats.find((x: any) => x.id === categoryId);
+      fetch('/api/admin/categories').then((r) => r.json()).then((cats: CategoryRecord[]) => {
+        const c = cats.find((x) => x.id === categoryId);
         if (c) setForm({ ...EMPTY, ...c });
       });
     }
   }, [categoryId]);
 
-  const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
+  const set = <K extends keyof CategoryFormData>(k: K, v: CategoryFormData[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,16 +65,19 @@ export default function CategoryForm({ categoryId }: { categoryId?: string }) {
     else { const d = await res.json().catch(() => ({})); setError(d.error || 'Save failed'); setSaving(false); }
   };
 
-  const imgField = (name: string, label: string, folder = 'categories') => (
+  const imgField = (name: ImageField, label: string, folder = 'categories') => {
+    const value = form[name] || '';
+    return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
       <div className="flex gap-2">
-        <input type="url" value={form[name] || ''} onChange={(e) => set(name, e.target.value)} placeholder="Image URL" className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-        {form[name] && <img src={form[name]} alt="" className="h-10 w-10 rounded object-cover" />}
+        <input type="url" value={value} onChange={(e) => set(name, e.target.value)} placeholder="Image URL" className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+        {value && <AppImage src={value} alt="" className="h-10 w-10 rounded object-cover"  width={40} height={40} />}
       </div>
       <div className="mt-2"><ImageUploader folder={folder} onUploaded={(url) => set(name, url)} /></div>
     </div>
-  );
+    );
+  };
 
   return (
     <form onSubmit={save} className="max-w-3xl space-y-6">
@@ -89,10 +114,10 @@ export default function CategoryForm({ categoryId }: { categoryId?: string }) {
             <input value={form.seoKeywords || ''} onChange={(e) => set('seoKeywords', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" /></div>
         </div>
         <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={!!form.isActive} onChange={(e) => set('isActive', e.target.checked)} className="accent-[#233D35]" /> Active
+          <input type="checkbox" checked={!!form.isActive} onChange={(e) => set('isActive', e.target.checked)} className="accent-[#252525]" /> Active
         </label>
       </div>
-      <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-[#233D35] text-white rounded-lg font-medium hover:bg-[#1a2e27] disabled:opacity-50">
+      <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-[#252525] text-white rounded-lg font-medium hover:bg-[#1C1C1C] disabled:opacity-50">
         <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Category'}
       </button>
     </form>
