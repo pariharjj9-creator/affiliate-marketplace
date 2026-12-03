@@ -125,3 +125,9 @@ DATABASE_URL, DIRECT_URL, AUTH_SECRET, NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL, ADMIN
 - Lighthouse (production build, localhost): Desktop Perf 87 / A11y 88 / BP 100 / SEO 100 (LCP 0.7s, TBT 300ms, CLS 0). Mobile Perf 27 / A11y 88 / BP 100 / SEO 100 (LCP 9.2s render-delay, TBT 21s — 3055-node DOM + hydration under 4x CPU throttle; desktop unaffected).
 - Verified: eslint 0 problems, tsc clean (in build), prisma validate clean, build 84 routes.
 - NOT done: mobile perf deep-dive (DOM reduction), Vercel env NEXT_PUBLIC_SITE_URL verification, production deploy smoke test.
+
+## Session 19 (cont.) — deployment attempt + blockers
+- Commit e3b840e created locally (all session 13–19 work, 121 files).
+- PUSH BLOCKED: authenticated GitHub accounts (Pariharmeena2006, dm8678605-gif) have READ-only permission on pariharjj9-creator/affiliate-marketplace. Needs owner to grant write access or add collaborator.
+- PRODUCTION SEO BUG FOUND: live robots.txt + sitemap.xml emit `http://localhost:3000` URLs — NEXT_PUBLIC_SITE_URL is not set (or is localhost) in Vercel env, and NEXT_PUBLIC_* is inlined at build time. Fix: set NEXT_PUBLIC_SITE_URL=https://affiliate-marketplace-eta.vercel.app in Vercel project env and redeploy.
+- Production smoke (live site, old deploy): / /amazon /pinterest /products /categories all 200; /amazon took 8.6s (cold start/DB latency).
