@@ -163,3 +163,9 @@ DATABASE_URL, DIRECT_URL, AUTH_SECRET, NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL, ADMIN
 - NOTE: Lighthouse runs on this machine vary ±10 pts run-to-run (observed 65-95 mobile); earlier contaminated parallel runs showed false TBT spikes.
 - Trade-off noted: below-fold homepage product links are not in initial HTML (render on scroll; Googlebot renders JS). All sections/features preserved.
 - STILL PENDING: Vercel production deploy verification (auto-deploy from push), admin CRUD re-check on prod, NEXT_PUBLIC_SITE_URL still unset in Vercel env (masked by siteUrl() fallback).
+
+## Session 23 — product detail page redesign
+- `/products/[slug]` rebuilt: premium gallery (4:5 mobile / square desktop, thumbnail rail, swipe, fullscreen zoom w/ keyboard nav, image counter, badge overlay), spec-ordered info column (platform badge → name → price → desc → colors → sizes → features → CTA), compact ProductActionBar (wishlist/share/Pinterest, 1 island), Description+Specifications accordions, related products capped 6 deduped + View-all, sticky mobile CTA above MobileNav (safe-area aware, demo-disabled).
+- Bug fixed: Shop-the-Look pin card missing `relative` let AppImage fill escape and overlay the gallery (broke clicks).
+- Verified: tsc/eslint clean, build 80 routes, Playwright 320/375/390/430/768/1440 on amazon/flipkart/meesho/myntra/pinterest products — all 200, counter/zoom/actions work, 0 broken images, 0 console errors, no h-overflow.
+- Pushed 8461ac4..43269c6; Vercel auto-deploys.
