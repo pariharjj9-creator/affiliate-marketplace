@@ -38,7 +38,7 @@ export default async function CollectionsPage() {
                   className="group bg-white rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100"
                 >
                   <div className="w-12 h-12 bg-[#E9DED2] rounded-xl flex items-center justify-center mb-4 group-hover:bg-[#252525] transition-colors">
-                    <Layers className="w-6 h-6 text-[#252525] group-hover:text-[#C5A88D] transition-colors" />
+                    <Layers className="w-6 h-6 text-[#252525] group-hover:text-[#8A6F52] transition-colors" />
                   </div>
                   <h2 className="text-lg font-bold text-gray-900 group-hover:text-[#252525] transition-colors">
                     {c.name}
@@ -46,7 +46,7 @@ export default async function CollectionsPage() {
                   {c.description && (
                     <p className="text-sm text-gray-500 mt-1 line-clamp-2">{c.description}</p>
                   )}
-                  <p className="text-xs text-[#C5A88D] font-medium mt-3">{c._count.products} products</p>
+                  <p className="text-xs text-[#8A6F52] font-medium mt-3">{c._count.products} products</p>
                 </Link>
               ))}
             </div>

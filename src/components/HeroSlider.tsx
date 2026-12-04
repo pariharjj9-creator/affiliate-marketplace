@@ -49,16 +49,22 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
             <div className="absolute inset-0 bg-gradient-to-r from-[#252525]/95 via-[#252525]/70 to-[#252525]/30" />
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
               <div className="max-w-xl">
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-white mb-4">
-                  {slide.title}
-                </h2>
+                {slideIndex === 0 ? (
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-white mb-4">
+                    {slide.title}
+                  </h1>
+                ) : (
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-white mb-4">
+                    {slide.title}
+                  </h2>
+                )}
                 {slide.subtitle && (
                   <p className="text-base sm:text-lg text-gray-200 mb-8">{slide.subtitle}</p>
                 )}
                 {slide.link && (
                   <Link
                     href={slide.link}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#C5A88D] text-white rounded-lg hover:bg-[#A98B6D] transition-colors font-medium"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#C5A88D] text-[#252525] rounded-lg hover:bg-[#A98B6D] hover:text-white transition-colors font-medium"
                   >
                     {slide.ctaText || 'Shop Now'}
                     <ArrowRight className="w-4 h-4" />
@@ -78,10 +84,14 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
               key={s.id}
               onClick={() => setIndex(i)}
               aria-label={`Go to slide ${i + 1}`}
-              className={`w-2.5 h-2.5 rounded-full transition-all ${
-                i === index ? 'bg-[#C5A88D] w-6' : 'bg-white/50 hover:bg-white/80'
-              }`}
-            />
+              className="w-6 h-6 flex items-center justify-center"
+            >
+              <span
+                className={`block rounded-full transition-all ${
+                  i === index ? 'bg-[#C5A88D] w-6 h-2.5' : 'bg-white/50 hover:bg-white/80 w-2.5 h-2.5'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

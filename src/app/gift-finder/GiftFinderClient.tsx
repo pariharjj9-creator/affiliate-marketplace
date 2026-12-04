@@ -95,7 +95,7 @@ export default function GiftFinderClient() {
         >
           <Gift className="w-5 h-5" /> Find Gifts <ArrowRight className="w-4 h-4" />
         </button>
-        <p className="text-xs text-gray-400 text-center">
+        <p className="text-xs text-gray-500 text-center">
           Results open our product catalogue filtered by your choices. Final prices may differ on the retailer&apos;s site.
         </p>
       </div>

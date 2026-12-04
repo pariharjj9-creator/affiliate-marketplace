@@ -99,7 +99,7 @@ export default function SavedPinsPage() {
                     className="px-3 py-1.5 text-sm border border-[#E60023] rounded-full focus:outline-none w-32"
                   />
                   <button onClick={() => handleRename(b.id)} className="p-1.5 text-green-600" aria-label="Save name"><ArrowRight className="w-4 h-4" /></button>
-                  <button onClick={() => setEditingBoard(null)} className="p-1.5 text-gray-400" aria-label="Cancel"><X className="w-4 h-4" /></button>
+                  <button onClick={() => setEditingBoard(null)} className="p-1.5 text-gray-500" aria-label="Cancel"><X className="w-4 h-4" /></button>
                 </div>
               ) : (
                 <button
@@ -175,7 +175,7 @@ export default function SavedPinsPage() {
               >
                 {board.isPrivate ? <><Lock className="w-3.5 h-3.5" /> Private</> : <><Globe className="w-3.5 h-3.5" /> Public</>}
               </button>
-              <span className="text-gray-400 text-xs">{board.isPrivate ? 'Only you can see this board on this device.' : 'Anyone with this device can see this board.'}</span>
+              <span className="text-gray-500 text-xs">{board.isPrivate ? 'Only you can see this board on this device.' : 'Anyone with this device can see this board.'}</span>
             </div>
           );
         })()}
@@ -215,7 +215,7 @@ export default function SavedPinsPage() {
                     </div>
                     <div className="p-3">
                       <h3 className="font-semibold text-sm text-[#252525] line-clamp-2">{pin.title}</h3>
-                      {pin.pinCategory && <p className="text-xs text-[#A98B6D] mt-1">{pin.pinCategory}</p>}
+                      {pin.pinCategory && <p className="text-xs text-[#8A6F52] mt-1">{pin.pinCategory}</p>}
                     </div>
                   </Link>
                   <div className="absolute top-2 right-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

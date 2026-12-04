@@ -293,7 +293,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 {isDemoProduct(product.affiliateUrl) ? (
-                  <div className="flex-1 text-center px-6 py-4 bg-gray-100 text-gray-400 rounded-lg font-medium cursor-not-allowed">
+                  <div className="flex-1 text-center px-6 py-4 bg-gray-100 text-gray-500 rounded-lg font-medium cursor-not-allowed">
                     Demo Product — Affiliate link disabled
                   </div>
                 ) : (

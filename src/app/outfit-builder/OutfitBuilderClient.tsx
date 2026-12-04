@@ -130,7 +130,7 @@ export default function OutfitBuilderClient({ pools }: { pools: Pools }) {
                         {p.image && <AppImage src={p.image} alt={p.name} className="w-full h-full object-cover"  fill sizes="100vw" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-gray-400 capitalize">{slot}</p>
+                        <p className="text-xs text-gray-500 capitalize">{slot}</p>
                         <p className="text-sm font-medium text-[#252525] truncate">{p.name}</p>
                       </div>
                       <p className="text-sm font-bold text-[#252525]">{p.currentPrice != null ? formatPrice(p.currentPrice) : '—'}</p>
@@ -144,7 +144,7 @@ export default function OutfitBuilderClient({ pools }: { pools: Pools }) {
                 <span className="text-sm text-gray-500">Estimated total</span>
                 <span className="text-2xl font-bold text-[#252525]">{total > 0 ? formatPrice(total) : '—'}</span>
               </div>
-              <p className="text-[11px] text-gray-400 mt-1">Final prices may differ on each retailer&apos;s site.</p>
+              <p className="text-[11px] text-gray-500 mt-1">Final prices may differ on each retailer&apos;s site.</p>
             </div>
             <div className="space-y-2">
               {Object.entries(selected).map(([slot, p]) =>

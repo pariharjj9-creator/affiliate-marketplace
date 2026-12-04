@@ -181,7 +181,7 @@ export default function PinActions({ pin }: PinActionsProps) {
                 className="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-800 hover:bg-[#FAF8F5] transition-colors"
               >
                 {b.name}
-                <span className="block text-xs text-gray-400">{b.pinIds.length} pins</span>
+                <span className="block text-xs text-gray-500">{b.pinIds.length} pins</span>
               </button>
             ))}
           </div>

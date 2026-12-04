@@ -71,7 +71,7 @@ export default function PinHotspots({ imageUrl, imageAlt, hotspots, products }: 
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#A98B6D]">{p.platformName}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8A6F52]">{p.platformName}</p>
                     <p className="text-xs font-medium text-gray-900 line-clamp-2">{p.name}</p>
                     {p.price != null && <p className="text-sm font-bold text-[#252525] mt-0.5">₹{p.price.toLocaleString('en-IN')}</p>}
                   </div>

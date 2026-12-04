@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { X, ArrowRight, Eye, Share2, Check } from 'lucide-react';
 import WishlistIconButton from './WishlistIconButton';
@@ -16,6 +16,15 @@ interface QuickViewButtonProps {
 export default function QuickViewButton({ product }: QuickViewButtonProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   const image = product.images?.[0]?.url;
   const discount = product.discount ?? calcDiscount(product.originalPrice, product.currentPrice);
@@ -104,7 +113,7 @@ export default function QuickViewButton({ product }: QuickViewButtonProps) {
 
               <div className="flex flex-col">
                 {product.platform && (
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#C5A88D] mb-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#8A6F52] mb-1">
                     {product.platform.name}
                   </p>
                 )}
@@ -117,7 +126,7 @@ export default function QuickViewButton({ product }: QuickViewButtonProps) {
                     <p className="text-2xl font-bold text-[#252525]">{formatPrice(product.currentPrice)}</p>
                   )}
                   {product.originalPrice != null && Number(product.originalPrice) > Number(product.currentPrice ?? 0) && (
-                    <p className="text-sm text-gray-400 line-through">{formatPrice(product.originalPrice)}</p>
+                    <p className="text-sm text-gray-500 line-through">{formatPrice(product.originalPrice)}</p>
                   )}
                   {discount ? (
                     <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-bold rounded-full">{discount}% OFF</span>
@@ -136,7 +145,7 @@ export default function QuickViewButton({ product }: QuickViewButtonProps) {
                     View Full Details <ArrowRight className="w-4 h-4" />
                   </Link>
                   {demo ? (
-                    <div className="w-full text-center px-4 py-3 bg-gray-100 text-gray-400 rounded-xl font-medium cursor-not-allowed">
+                    <div className="w-full text-center px-4 py-3 bg-gray-100 text-gray-500 rounded-xl font-medium cursor-not-allowed">
                       Demo Product
                     </div>
                   ) : (
@@ -144,7 +153,7 @@ export default function QuickViewButton({ product }: QuickViewButtonProps) {
                       href={product.affiliateUrl}
                       target="_blank"
                       rel="noopener noreferrer sponsored"
-                      className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-[#C5A88D] text-white rounded-xl font-medium hover:bg-[#A98B6D] transition-colors"
+                      className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-[#C5A88D] text-[#252525] rounded-xl font-medium hover:bg-[#A98B6D] hover:text-white transition-colors"
                     >
                       Shop Now <ArrowRight className="w-4 h-4" />
                     </a>

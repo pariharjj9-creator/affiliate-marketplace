@@ -46,6 +46,7 @@ export default function NewsletterBand({ title = 'Stay in the Loop', subtitle }:
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
+              aria-label="Email address for newsletter"
               className="flex-1 px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#252525]"
             />
             <button

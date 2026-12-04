@@ -176,7 +176,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
   return (
     <div ref={wrapRef} className="relative w-full">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
         <input
           type="text"
           value={query}
@@ -196,7 +196,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
           aria-label="Search products"
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          {loading && <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />}
+          {loading && <Loader2 className="w-4 h-4 text-gray-500 animate-spin" />}
           {query && (
             <button
               onClick={() => {
@@ -205,7 +205,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                 setOpen(false);
               }}
               aria-label="Clear search"
-              className="p-1 text-gray-400 hover:text-gray-600 rounded-full"
+              className="p-1 text-gray-500 hover:text-gray-600 rounded-full"
             >
               <X className="w-4 h-4" />
             </button>
@@ -218,7 +218,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
         <div id="searchbar-suggestions" role="listbox" className="absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 z-[60] overflow-hidden max-h-[70vh] overflow-y-auto">
           {!query.trim() && recent.length > 0 && (
             <div className="p-3">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 mb-2 flex items-center gap-1">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-2 mb-2 flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Recent searches
               </p>
               {recent.map((term) => (
@@ -240,7 +240,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                 <div className="p-2">
                   {suggestions!.products.length > 0 && (
                     <div className="mb-1">
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1">Products</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-2 py-1">Products</p>
                       {suggestions!.products.map((p) => {
                         const idx = flatItems.findIndex((f) => f.href === `/products/${p.slug}` && f.type === 'product');
                         return (
@@ -277,7 +277,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                   )}
                   {suggestions!.categories.length > 0 && (
                     <div className="mb-1">
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1">Categories</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-2 py-1">Categories</p>
                       {suggestions!.categories.map((c) => {
                         const idx = flatItems.findIndex((f) => f.href === `/categories/${c.slug}`);
                         return (
@@ -299,7 +299,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                   )}
                   {suggestions!.pins && suggestions!.pins.length > 0 && (
                     <div className="mb-1">
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1">Inspiration</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-2 py-1">Inspiration</p>
                       {suggestions!.pins.map((p) => {
                         const idx = flatItems.findIndex((f) => f.href === `/pinterest/${p.slug}`);
                         return (
@@ -333,7 +333,7 @@ export default function SearchBar({ autoFocus = false, large = false, onNavigate
                   )}
                   {suggestions!.platforms.length > 0 && (
                     <div className="mb-1">
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1">Platforms</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-2 py-1">Platforms</p>
                       {suggestions!.platforms.map((p) => {
                         const idx = flatItems.findIndex((f) => f.href === `/${p.slug}` && f.type === 'platform');
                         return (

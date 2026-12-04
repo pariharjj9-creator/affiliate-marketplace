@@ -4,23 +4,23 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, LayoutGrid, ArrowRight } from 'lucide-react';
 import AppImage from '@/components/AppImage';
+import { getNavData, type NavData } from '@/lib/navData';
 
-interface NavData {
-  categories: { id: string; name: string; slug: string; image: string | null; children: { id: string; name: string; slug: string }[] }[];
-  platforms: { id: string; name: string; slug: string; logo: string | null }[];
-  collections: { id: string; name: string; slug: string; image: string | null }[];
-}
+type MegaNavData = Pick<NavData, 'categories' | 'platforms' | 'collections'>;
 
 export default function MegaMenu() {
   const [open, setOpen] = useState(false);
-  const [data, setData] = useState<NavData | null>(null);
+  const [data, setData] = useState<MegaNavData | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open || data) return;
-    fetch('/api/nav')
-      .then((r) => r.json())
-      .then(setData)
+    getNavData()
+      .then((d) => {
+        if (d.categories && d.platforms && d.collections) {
+          setData({ categories: d.categories, platforms: d.platforms, collections: d.collections });
+        }
+      })
       .catch(() => {});
   }, [open, data]);
 
@@ -68,7 +68,7 @@ export default function MegaMenu() {
               <div className="grid grid-cols-4 gap-0">
                 {/* Categories */}
                 <div className="col-span-3 p-5">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[#A98B6D] mb-3">Categories</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#8A6F52] mb-3">Categories</p>
                   <div className="grid grid-cols-3 gap-1">
                     {cats.map((c) => (
                       <div key={c.id}>
@@ -99,7 +99,7 @@ export default function MegaMenu() {
 
                 {/* Side rail: platforms + collections */}
                 <div className="col-span-1 bg-[#FAF8F5] border-l border-[#E9DED2]/60 p-5">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[#A98B6D] mb-3">Shop by Platform</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#8A6F52] mb-3">Shop by Platform</p>
                   <div className="space-y-1 mb-5">
                     {data.platforms.map((p) => (
                       <Link
@@ -113,7 +113,7 @@ export default function MegaMenu() {
                       </Link>
                     ))}
                   </div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[#A98B6D] mb-3">Collections</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#8A6F52] mb-3">Collections</p>
                   <div className="space-y-1">
                     {data.collections.slice(0, 5).map((c) => (
                       <Link

@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
-import WishlistIconButton from './WishlistIconButton';
-import QuickViewButton from './QuickViewButton';
+import CardActions from './CardActions';
 import TrackedLink from './TrackedLink';
-import type { WishlistEntry } from '@/lib/wishlist';
-import { isDemoProduct, formatPrice, calcDiscount } from '@/lib/utils';
+import { isDemoProduct, formatPrice } from '@/lib/utils';
 import AppImage from '@/components/AppImage';
 
 export interface ProductCardData {
@@ -31,11 +29,10 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, showPlatform = true }: ProductCardProps) {
   const image = product.images?.[0]?.url;
-  const discount = product.discount ?? calcDiscount(product.originalPrice, product.currentPrice);
   const demo = isDemoProduct(product.affiliateUrl);
 
   const badges: { label: string; cls: string }[] = [];
-  if (product.isFeatured) badges.push({ label: 'Featured', cls: 'bg-[#C5A88D] text-white' });
+  if (product.isFeatured) badges.push({ label: 'Featured', cls: 'bg-[#C5A88D] text-[#252525]' });
   if (product.isTrending) badges.push({ label: 'Trending', cls: 'bg-[#252525] text-white' });
   if (product.isBestDeal) badges.push({ label: 'Best Deal', cls: 'bg-red-600 text-white' });
   if (product.isNewArrival) badges.push({ label: 'New', cls: 'bg-[#E9DED2] text-[#252525]' });
@@ -78,58 +75,14 @@ export default function ProductCard({ product, showPlatform = true }: ProductCar
           )}
         </div>
 
-        {/* Wishlist + discount */}
-        <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
-          <WishlistIconButton
-            product={{
-              id: product.id,
-              name: product.name,
-              slug: product.slug,
-              currentPrice: product.currentPrice != null ? Number(product.currentPrice) : null,
-              originalPrice: product.originalPrice != null ? Number(product.originalPrice) : null,
-              platformName: product.platform?.name,
-              platformSlug: product.platform?.slug,
-              image: image || null,
-              affiliateUrl: product.affiliateUrl,
-              isFeatured: product.isFeatured,
-              isTrending: product.isTrending,
-              isBestDeal: product.isBestDeal,
-              isNewArrival: product.isNewArrival,
-            } satisfies WishlistEntry}
-          />
-          {discount ? (
-            <span className="px-2 py-0.5 bg-red-600 text-white text-[10px] font-bold rounded-full shadow-sm">
-              {discount}% OFF
-            </span>
-          ) : null}
-        </div>
-
-        <QuickViewButton
-          product={{
-            id: product.id,
-            name: product.name,
-            slug: product.slug,
-            affiliateUrl: product.affiliateUrl,
-            currentPrice: product.currentPrice != null ? Number(product.currentPrice) : null,
-            originalPrice: product.originalPrice != null ? Number(product.originalPrice) : null,
-            discount: product.discount ?? null,
-            isFeatured: product.isFeatured,
-            isTrending: product.isTrending,
-            isBestDeal: product.isBestDeal,
-            isNewArrival: product.isNewArrival,
-            shortDescription: product.shortDescription ?? null,
-            platform: product.platform
-              ? { name: product.platform.name, slug: product.platform.slug }
-              : null,
-            images: product.images?.map((img) => ({ url: img.url, altText: img.altText ?? null })),
-          }}
-        />
+        {/* Wishlist + quick view + discount (single client island) */}
+        <CardActions product={product} />
       </div>
 
       {/* Body */}
       <div className="p-3 sm:p-4 flex flex-col flex-1">
         {showPlatform && product.platform && (
-          <p className="text-[11px] font-medium text-[#C5A88D] uppercase tracking-wide mb-1 truncate">
+          <p className="text-[11px] font-medium text-[#8A6F52] uppercase tracking-wide mb-1 truncate">
             {product.platform.name}
           </p>
         )}
@@ -144,7 +97,7 @@ export default function ProductCard({ product, showPlatform = true }: ProductCar
             <p className="font-bold text-[#252525] text-base">{formatPrice(product.currentPrice)}</p>
           )}
           {product.originalPrice != null && Number(product.originalPrice) > Number(product.currentPrice ?? 0) && (
-            <p className="text-xs text-gray-400 line-through">{formatPrice(product.originalPrice)}</p>
+            <p className="text-xs text-gray-500 line-through">{formatPrice(product.originalPrice)}</p>
           )}
         </div>
 
@@ -158,7 +111,7 @@ export default function ProductCard({ product, showPlatform = true }: ProductCar
           {demo ? (
             <span
               title="Demo product — affiliate link disabled until configured"
-              className="flex-1 px-3 py-2 text-xs font-medium bg-gray-100 text-gray-400 rounded-lg cursor-not-allowed text-center"
+              className="flex-1 px-3 py-2 text-xs font-medium bg-gray-100 text-gray-500 rounded-lg cursor-not-allowed text-center"
             >
               Demo
             </span>

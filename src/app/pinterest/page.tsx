@@ -238,7 +238,7 @@ export default async function PinterestPage({ searchParams }: { searchParams: Pr
                   </div>
                   <div className="p-3">
                     <h3 className="font-semibold text-sm text-[#252525] line-clamp-2">{p.title}</h3>
-                    {p.pinCategory && <p className="text-xs text-[#A98B6D] mt-1">{p.pinCategory}</p>}
+                    {p.pinCategory && <p className="text-xs text-[#8A6F52] mt-1">{p.pinCategory}</p>}
                   </div>
                 </Link>
               ))}

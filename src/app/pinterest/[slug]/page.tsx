@@ -181,7 +181,7 @@ export default async function PinDetailPage({ params }: { params: Promise<{ slug
               {/* Tags */}
               {tags.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Tag className="w-4 h-4 text-gray-400" />
+                  <Tag className="w-4 h-4 text-gray-500" />
                   {tags.map((t) => (
                     <Link
                       key={t}
@@ -240,7 +240,7 @@ export default async function PinDetailPage({ params }: { params: Promise<{ slug
                               )}
                             </Link>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs text-[#A98B6D] font-semibold uppercase tracking-wide mb-1">
+                              <p className="text-xs text-[#8A6F52] font-semibold uppercase tracking-wide mb-1">
                                 {item.product.platform.name}
                               </p>
                               <Link
@@ -254,7 +254,7 @@ export default async function PinDetailPage({ params }: { params: Promise<{ slug
                                   <span className="font-bold text-[#252525]">₹{price.toLocaleString('en-IN')}</span>
                                   {original != null && original > price && (
                                     <>
-                                      <span className="text-sm text-gray-400 line-through">₹{original.toLocaleString('en-IN')}</span>
+                                      <span className="text-sm text-gray-500 line-through">₹{original.toLocaleString('en-IN')}</span>
                                       {discount != null && <span className="text-xs font-semibold text-green-600">{discount}% off</span>}
                                     </>
                                   )}
@@ -291,7 +291,7 @@ export default async function PinDetailPage({ params }: { params: Promise<{ slug
                 </a>
               )}
 
-              <p className="text-xs text-gray-400 pt-2">
+              <p className="text-xs text-gray-500 pt-2">
                 Prices and availability are provided by the linked retailers and may change. We may earn a commission from qualifying purchases.
               </p>
             </div>

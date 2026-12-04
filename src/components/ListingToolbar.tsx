@@ -129,7 +129,7 @@ export default function ListingToolbar({
           <aside className="fixed top-0 left-0 h-full w-[85vw] max-w-sm bg-white z-[80] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out]">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <h2 className="text-lg font-bold text-[#252525] font-serif">
-                Filters {activeCount > 0 && <span className="ml-1 text-sm font-sans font-semibold text-[#C5A88D]">({activeCount})</span>}
+                Filters {activeCount > 0 && <span className="ml-1 text-sm font-sans font-semibold text-[#8A6F52]">({activeCount})</span>}
               </h2>
               <button
                 onClick={() => setDrawerOpen(false)}

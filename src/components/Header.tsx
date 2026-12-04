@@ -55,7 +55,7 @@ export default function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-5">
+          <nav className="hidden lg:flex items-center gap-5" aria-label="Primary">
             <MegaMenu />
             {NAV_LINKS.slice(0, 5).map((link) => (
               <Link
