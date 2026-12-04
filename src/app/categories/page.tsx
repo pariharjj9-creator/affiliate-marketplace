@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { Tag } from 'lucide-react';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 async function getAllCategories() {
   const categories = await prisma.category.findMany({
     where: { isActive: true, parentId: null },

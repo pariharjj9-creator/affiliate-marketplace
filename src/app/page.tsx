@@ -6,6 +6,8 @@ import ProductGridSection from '@/components/ProductGridSection';
 import NewsletterBand from '@/components/NewsletterBand';
 import RecentlyViewedRail from '@/components/RecentlyViewedRail';
 import { prisma } from '@/lib/prisma';
+import { unstable_cache } from 'next/cache';
+import { HOME_CMS_TAG } from '@/lib/cache';
 import { ProductCardData } from '@/components/ProductCard';
 import { ArrowRight, ArrowUpRight, Sparkles, Shirt, Gem } from 'lucide-react';
 import Link from 'next/link';
@@ -42,47 +44,42 @@ const DEFAULT_SECTIONS = [
   'collections', 'pinterest', 'recently-viewed', 'newsletter',
 ];
 
-export default async function HomePage() {
-  const [
-    platforms, categories, banners, homePage,
-    trending, newArrivals, deals, budget499,
-    mens, womens, korean, oldMoney, genZ, streetwear, ethnic,
-    electronics, beauty, footwear, watches, home, fitness, travel, couple,
-    pinterestPosts, collections,
-  ] = await Promise.all([
-    prisma.platform.findMany({ where: { isActive: true }, orderBy: { displayOrder: 'asc' }, take: 8 }),
-    prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { displayOrder: 'asc' }, take: 12 }),
-    prisma.banner.findMany({ where: { isActive: true, location: { in: ['home-hero', 'hero', 'homepage', 'promo'] } }, orderBy: { displayOrder: 'asc' } }),
-    prisma.page.findUnique({ where: { slug: 'home' } }),
-    products({ isTrending: true }, 10),
-    products({ isNewArrival: true }, 8, [{ createdAt: 'desc' }]),
-    products({ isBestDeal: true }, 10, [{ discount: 'desc' }, { displayPriority: 'desc' }]),
-    products({ currentPrice: { lte: 499 } }, 10, [{ discount: 'desc' }]),
-    products(catQ('mens-fashion'), 10),
-    products(catQ('womens-fashion'), 10),
-    products(catQ(['korean-fashion', 'k-fashion', 'korean']), 8),
-    products(catQ(['old-money', 'old-money-style', 'oldmoney']), 8),
-    products(catQ(['gen-z', 'genz', 'y2k']), 8),
-    products(catQ(['streetwear', 'street-style']), 8),
-    products(catQ(['ethnic', 'ethnic-wear', 'ethnic-fashion']), 8),
-    products(catQ('electronics'), 10),
-    products(catQ(['beauty-personal-care', 'beauty']), 10),
-    products(catQ('footwear'), 10),
-    products(catQ(['accessories', 'watches']), 8),
-    products(catQ('home-kitchen'), 8),
-    products(catQ('sports-fitness'), 8),
-    products(catQ('travel-accessories'), 8),
-    products(catQ(['couple', 'couples']), 6),
-    prisma.inspirationPost.findMany({ where: { isActive: true }, include: { images: { orderBy: { order: 'asc' }, take: 1 } }, orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }], take: 6 }),
-    prisma.collection.findMany({ where: { isActive: true }, include: { _count: { select: { products: true } } }, orderBy: { displayOrder: 'asc' }, take: 8 }),
-  ]);
+export const dynamic = 'force-dynamic';
 
-  // CMS section config (order + enable + titles)
+const getHomePageConfig = unstable_cache(
+  () =>
+    prisma.page.findUnique({
+      where: { slug: 'home' },
+      select: { id: true, layoutConfig: true, sections: true },
+    }),
+  ['home-page-config'],
+  { revalidate: 60, tags: [HOME_CMS_TAG] }
+);
+
+async function pooledTasks(tasks: (() => Promise<unknown>)[], limit = 3): Promise<unknown[]> {
+  const results: unknown[] = new Array(tasks.length);
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, tasks.length) }, async () => {
+      while (i < tasks.length) {
+        const j = i++;
+        results[j] = await tasks[j]();
+      }
+    })
+  );
+  return results;
+}
+
+export default async function HomePage() {
+  const homePage = await getHomePageConfig();
+
+  // CMS section config (order + enable + titles) — resolved before any
+  // product queries so disabled sections never hit the database.
   type SectionConfig = { title?: string; subtitle?: string };
   const cmsSections: { type: string; enabled: boolean; config: SectionConfig }[] = [];
-  const layout = homePage?.layoutConfig as { sections?: { type?: string; enabled?: boolean; visible?: boolean; config?: SectionConfig }[] } | null;
+  const layout = (homePage?.layoutConfig ?? homePage?.sections) as { sections?: { type?: string; enabled?: boolean; visible?: boolean; config?: SectionConfig }[] } | null;
   if (layout?.sections && Array.isArray(layout.sections)) {
-    for (const s of layout.sections) if (s?.type) cmsSections.push({ type: s.type, enabled: s.enabled !== false, config: s.config || {} });
+    for (const s of layout.sections) if (s?.type) cmsSections.push({ type: s.type, enabled: s.enabled !== false && s.visible !== false, config: s.config || {} });
   }
   const cfg = (t: string, aliases: string[] = []) => {
     const all = [t, ...aliases];
@@ -96,6 +93,74 @@ export default async function HomePage() {
   const order = cmsSections.length
     ? [...cmsSections.map((s) => s.type), ...DEFAULT_SECTIONS.filter((t) => !cmsSections.some((s) => s.type === t))]
     : DEFAULT_SECTIONS;
+
+  // Only query data for enabled sections, with bounded concurrency
+  // matching the Supabase pooler connection_limit.
+  type ProductRows = Awaited<ReturnType<typeof products>>;
+  type BannerRows = Prisma.BannerGetPayload<object>[];
+  type PlatformRows = Prisma.PlatformGetPayload<object>[];
+  type CategoryRows = Prisma.CategoryGetPayload<object>[];
+  type PinRows = Prisma.InspirationPostGetPayload<{ include: { images: { orderBy: { order: 'asc' }; take: 1 } } }>[];
+  type CollectionRows = Prisma.CollectionGetPayload<{ include: { _count: { select: { products: true } } } }>[];
+
+  const tasks: [string, () => Promise<unknown>][] = [];
+  const add = <T,>(key: string, fn: () => Promise<T>, ...sections: string[]) => {
+    if (sections.some((sec) => enabled(sec))) tasks.push([key, fn as () => Promise<unknown>]);
+  };
+
+  add('banners', () => prisma.banner.findMany({ where: { isActive: true, location: { in: ['home-hero', 'hero', 'homepage', 'promo'] } }, orderBy: { displayOrder: 'asc' } }), 'hero');
+  add('platforms', () => prisma.platform.findMany({ where: { isActive: true }, orderBy: { displayOrder: 'asc' }, take: 8 }), 'platforms', 'platform-grid', 'shop-by-platform');
+  add('categories', () => prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { displayOrder: 'asc' }, take: 12 }), 'categories', 'category-grid', 'shop-by-category');
+  add('trending', () => products({ isTrending: true }, 10), 'trending');
+  add('newArrivals', () => products({ isNewArrival: true }, 8, [{ createdAt: 'desc' }]), 'new-arrivals');
+  add('deals', () => products({ isBestDeal: true }, 10, [{ discount: 'desc' }, { displayPriority: 'desc' }]), 'deals');
+  add('budget499', () => products({ currentPrice: { lte: 499 } }, 10, [{ discount: 'desc' }]), 'budget', 'budget-finds', 'shop-under');
+  add('mens', () => products(catQ('mens-fashion'), 10), 'mens', 'editorial-split', 'shop-the-look', 'build-your-outfit');
+  add('womens', () => products(catQ('womens-fashion'), 10), 'womens', 'editorial-split', 'shop-the-look', 'build-your-outfit');
+  add('korean', () => products(catQ(['korean-fashion', 'k-fashion', 'korean']), 8), 'korean');
+  add('oldMoney', () => products(catQ(['old-money', 'old-money-style', 'oldmoney']), 8), 'old-money');
+  add('genZ', () => products(catQ(['gen-z', 'genz', 'y2k']), 8), 'gen-z');
+  add('streetwear', () => products(catQ(['streetwear', 'street-style']), 8), 'streetwear');
+  add('ethnic', () => products(catQ(['ethnic', 'ethnic-wear', 'ethnic-fashion']), 8), 'ethnic');
+  add('electronics', () => products(catQ('electronics'), 10), 'electronics');
+  add('beauty', () => products(catQ(['beauty-personal-care', 'beauty']), 10), 'beauty');
+  add('footwear', () => products(catQ('footwear'), 10), 'footwear');
+  add('watches', () => products(catQ(['accessories', 'watches']), 8), 'watches');
+  add('home', () => products(catQ('home-kitchen'), 8), 'home');
+  add('fitness', () => products(catQ('sports-fitness'), 8), 'fitness');
+  add('travel', () => products(catQ('travel-accessories'), 8), 'travel');
+  add('couple', () => products(catQ(['couple', 'couples']), 6), 'couple');
+  add('pinterestPosts', () => prisma.inspirationPost.findMany({ where: { isActive: true }, include: { images: { orderBy: { order: 'asc' }, take: 1 } }, orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }], take: 6 }), 'pinterest', 'pinterest-inspired', 'pinterest-inspired-looks');
+  add('collections', () => prisma.collection.findMany({ where: { isActive: true }, include: { _count: { select: { products: true } } }, orderBy: { displayOrder: 'asc' }, take: 8 }), 'collections', 'curated-collections');
+
+  const settled = await pooledTasks(tasks.map(([, fn]) => fn));
+  const data: Record<string, unknown> = {};
+  tasks.forEach(([key], idx) => { data[key] = settled[idx]; });
+
+  const banners = (data.banners as BannerRows | undefined) ?? [];
+  const platforms = (data.platforms as PlatformRows | undefined) ?? [];
+  const categories = (data.categories as CategoryRows | undefined) ?? [];
+  const trending = (data.trending as ProductRows | undefined) ?? [];
+  const newArrivals = (data.newArrivals as ProductRows | undefined) ?? [];
+  const deals = (data.deals as ProductRows | undefined) ?? [];
+  const budget499 = (data.budget499 as ProductRows | undefined) ?? [];
+  const mens = (data.mens as ProductRows | undefined) ?? [];
+  const womens = (data.womens as ProductRows | undefined) ?? [];
+  const korean = (data.korean as ProductRows | undefined) ?? [];
+  const oldMoney = (data.oldMoney as ProductRows | undefined) ?? [];
+  const genZ = (data.genZ as ProductRows | undefined) ?? [];
+  const streetwear = (data.streetwear as ProductRows | undefined) ?? [];
+  const ethnic = (data.ethnic as ProductRows | undefined) ?? [];
+  const electronics = (data.electronics as ProductRows | undefined) ?? [];
+  const beauty = (data.beauty as ProductRows | undefined) ?? [];
+  const footwear = (data.footwear as ProductRows | undefined) ?? [];
+  const watches = (data.watches as ProductRows | undefined) ?? [];
+  const home = (data.home as ProductRows | undefined) ?? [];
+  const fitness = (data.fitness as ProductRows | undefined) ?? [];
+  const travel = (data.travel as ProductRows | undefined) ?? [];
+  const couple = (data.couple as ProductRows | undefined) ?? [];
+  const pinterestPosts = (data.pinterestPosts as PinRows | undefined) ?? [];
+  const collections = (data.collections as CollectionRows | undefined) ?? [];
 
   const heroSlides: HeroSlide[] = banners.length
     ? banners.map((b) => ({ id: b.id, title: b.title || 'Curated Finds, Beautifully Priced', subtitle: b.subtitle, image: b.image, mobileImage: b.mobileImage, link: b.link || '/products', ctaText: 'Shop Now' }))
@@ -258,7 +323,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {splitCards.map((c) => (
               <Link key={c.title} href={c.href} className="group relative rounded-3xl overflow-hidden aspect-[16/10] bg-[#E9DED2]">
-                {c.img && <AppImage src={c.img} alt={c.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"  fill sizes="100vw" />}
+                {c.img && <AppImage src={c.img} alt={c.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"  fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6">
                   <h3 className="text-white font-serif text-2xl font-bold">{c.title}</h3>
@@ -311,7 +376,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             {pinterestPosts.map((post) => (
               <Link key={post.id} href={`/pinterest/${post.slug}`} className="group relative rounded-2xl overflow-hidden bg-gray-200" style={{ aspectRatio: post.id.length % 2 ? '3/4' : '4/5' }}>
-                {post.images[0] && <AppImage src={post.images[0].url} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />}
+                {post.images[0] && <AppImage src={post.images[0].url} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <h3 className="text-white font-semibold text-sm line-clamp-2">{post.title}</h3>

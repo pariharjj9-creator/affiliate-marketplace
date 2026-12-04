@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { revalidateCatalog } from '@/lib/cache';
 
 export async function PUT(
   request: NextRequest,
@@ -10,6 +11,7 @@ export async function PUT(
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
+      revalidateCatalog();
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -29,9 +31,12 @@ export async function PUT(
       },
     });
 
+    revalidateCatalog();
+
     return NextResponse.json(collection);
   } catch (error) {
     console.error('Failed to update collection:', error);
+    revalidateCatalog();
     return NextResponse.json(
       { error: 'Failed to update collection' },
       { status: 500 }
@@ -46,6 +51,7 @@ export async function DELETE(
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
+      revalidateCatalog();
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -54,9 +60,12 @@ export async function DELETE(
       where: { id },
     });
 
+    revalidateCatalog();
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Failed to delete collection:', error);
+    revalidateCatalog();
     return NextResponse.json(
       { error: 'Failed to delete collection' },
       { status: 500 }

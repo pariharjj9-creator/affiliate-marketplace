@@ -3,6 +3,7 @@ import { ProductStatus, type Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { revalidateCatalog } from '@/lib/cache';
 
 export async function GET(request: NextRequest) {
   try {
@@ -65,6 +66,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
+      revalidateCatalog();
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -147,9 +149,12 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    revalidateCatalog();
+
     return NextResponse.json(product, { status: 201 });
   } catch (error) {
     console.error('Failed to create product:', error);
+    revalidateCatalog();
     return NextResponse.json(
       { error: 'Failed to create product' },
       { status: 500 }

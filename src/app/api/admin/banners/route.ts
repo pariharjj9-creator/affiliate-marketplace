@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
+import { revalidateCatalog } from '@/lib/cache';
 
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -19,5 +20,6 @@ export async function POST(req: NextRequest) {
       location: b.location || 'home-hero',
     },
   });
+  revalidateCatalog();
   return NextResponse.json(banner, { status: 201 });
 }

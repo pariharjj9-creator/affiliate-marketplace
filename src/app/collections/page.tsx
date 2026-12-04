@@ -9,6 +9,8 @@ export const metadata = {
   description: 'Curated product collections',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function CollectionsPage() {
   const collections = await prisma.collection.findMany({
     where: { isActive: true },

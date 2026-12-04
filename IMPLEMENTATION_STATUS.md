@@ -131,3 +131,13 @@ DATABASE_URL, DIRECT_URL, AUTH_SECRET, NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL, ADMIN
 - PUSH BLOCKED: authenticated GitHub accounts (Pariharmeena2006, dm8678605-gif) have READ-only permission on pariharjj9-creator/affiliate-marketplace. Needs owner to grant write access or add collaborator.
 - PRODUCTION SEO BUG FOUND: live robots.txt + sitemap.xml emit `http://localhost:3000` URLs — NEXT_PUBLIC_SITE_URL is not set (or is localhost) in Vercel env, and NEXT_PUBLIC_* is inlined at build time. Fix: set NEXT_PUBLIC_SITE_URL=https://affiliate-marketplace-eta.vercel.app in Vercel project env and redeploy.
 - Production smoke (live site, old deploy): / /amazon /pinterest /products /categories all 200; /amazon took 8.6s (cold start/DB latency).
+
+## Session 20 — Vercel P2024 fix + production hardening
+- Homepage `/` now `force-dynamic` (no DB at build). CMS Page 'home' config fetched FIRST via `unstable_cache` (60s, tag home-cms); section queries only run for ENABLED sections; 25-way Promise.all replaced with bounded pool of 3 workers matching Supabase connection_limit=3.
+- `/categories`, `/collections`, `/outfit-builder`, `/sitemap.xml` also `force-dynamic` — no DB-dependent page prerenders at build anymore.
+- `src/lib/prisma.ts`: appends `connection_limit=3&pool_timeout=20` to DATABASE_URL when absent (pgbouncer pooler-safe); singleton preserved.
+- `src/lib/site.ts`: `siteUrl()` validates NEXT_PUBLIC_SITE_URL, rejects localhost/.local, falls back to production domain — robots.txt/sitemap/canonicals/OG/JSON-LD now emit prod URL even when env is localhost. Verified on prod build: robots + sitemap show https://affiliate-marketplace-eta.vercel.app.
+- `src/lib/cache.ts`: `revalidateCatalog()` (revalidateTag 'catalog'+'home-cms' profile 'max' + revalidatePath) added to all 24 admin mutation route files.
+- Image `sizes` refined on product cards/pin grids (was blanket 100vw).
+- Verified: eslint 0 problems, tsc clean, prisma validate clean, `npm run build` 79 routes (all DB pages ƒ dynamic), prod server smoke: / 200, sections SSR'd, JSON-LD present.
+- NOT done: push still blocked (GitHub READ-only), Vercel env NEXT_PUBLIC_SITE_URL still unset (helper now masks it), mobile DOM reduction deferred (requires section/product-count tradeoff).

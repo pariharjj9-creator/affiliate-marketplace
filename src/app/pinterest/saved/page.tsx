@@ -206,7 +206,7 @@ export default function SavedPinsPage() {
                   <Link href={`/pinterest/${pin.slug}`} className="block">
                     <div className="aspect-[3/4] bg-[#E9DED2]/40">
                       {pin.image ? (
-                        <AppImage src={pin.image} alt={pin.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />
+                        <AppImage src={pin.image} alt={pin.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <Bookmark className="w-10 h-10 text-gray-300" />

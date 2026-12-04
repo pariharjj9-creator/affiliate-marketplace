@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
+import { revalidateCatalog } from '@/lib/cache';
 
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -24,5 +25,6 @@ export async function PUT(req: NextRequest) {
       ? prisma.footerSettings.update({ where: { id: f.id }, data: footer || {} })
       : prisma.footerSettings.create({ data: footer || {} }),
   ]);
+  revalidateCatalog();
   return NextResponse.json({ site: us, footer: uf });
 }

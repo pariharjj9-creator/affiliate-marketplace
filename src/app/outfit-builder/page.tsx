@@ -49,6 +49,8 @@ export const metadata = {
   description: 'Build a complete outfit piece by piece and shop every item from your favourite platforms.',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function OutfitBuilderPage() {
   const pools = await getProducts();
 

@@ -51,7 +51,7 @@ export default function ProductCard({ product, showPlatform = true }: ProductCar
               alt={product.images?.[0]?.altText || product.name}
               loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-             fill sizes="100vw" />
+             fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gray-100">
               <ShoppingBag className="w-12 h-12 text-gray-300" />

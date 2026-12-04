@@ -11,7 +11,9 @@ const playfair = Playfair_Display({
   variable: '--font-playfair',
 });
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+import { siteUrl } from '@/lib/site';
+
+const BASE = siteUrl();
 
 const orgJsonLd = {
   '@context': 'https://schema.org',

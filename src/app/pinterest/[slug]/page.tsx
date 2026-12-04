@@ -9,6 +9,7 @@ import PinActions from '@/components/PinActions';
 import type { Prisma } from '@prisma/client';
 import type { PinHotspot, PinHotspotProduct } from '@/components/PinHotspots';
 import AppImage from '@/components/AppImage';
+import { siteUrl as siteUrlFn } from '@/lib/site';
 
 const productInclude = {
   platform: { select: { name: true, slug: true } },
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const { post } = data;
   const image = post.images[0]?.url;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl = siteUrlFn();
   const url = `${siteUrl}/pinterest/${post.slug}`;
   const description = post.description || `Shop the look from "${post.title}" — curated inspiration with real products.`;
 

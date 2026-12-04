@@ -213,7 +213,7 @@ export default async function PinterestPage({ searchParams }: { searchParams: Pr
               {featured.map((p) => (
                 <Link key={p.id} href={`/pinterest/${p.slug}`} className="group relative rounded-2xl overflow-hidden bg-white border border-[#E9DED2]/60 hover:shadow-lg transition-all">
                   <div className="aspect-[3/4] bg-[#E9DED2]/40">
-                    {p.images[0] && <AppImage src={p.images[0].url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />}
+                    {p.images[0] && <AppImage src={p.images[0].url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
                   </div>
                   <div className="p-3">
                     <h3 className="font-semibold text-sm text-[#252525] line-clamp-2">{p.title}</h3>
@@ -235,7 +235,7 @@ export default async function PinterestPage({ searchParams }: { searchParams: Pr
               {trending.map((p) => (
                 <Link key={p.id} href={`/pinterest/${p.slug}`} className="group flex-shrink-0 snap-start w-44 sm:w-52">
                   <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-[#E9DED2]/60 group-hover:shadow-lg transition-all">
-                    {p.images[0] && <AppImage src={p.images[0].url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />}
+                    {p.images[0] && <AppImage src={p.images[0].url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
                   </div>
                   <h3 className="font-semibold text-sm text-[#252525] mt-2 line-clamp-2">{p.title}</h3>
                 </Link>

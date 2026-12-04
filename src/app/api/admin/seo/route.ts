@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
+import { revalidateCatalog } from '@/lib/cache';
 
 async function getOrCreate() {
   return (await prisma.seoSettings.findFirst()) || prisma.seoSettings.create({ data: {} });
@@ -24,5 +25,6 @@ export async function PUT(req: NextRequest) {
       sitemapEnabled: b.sitemapEnabled ?? true,
     },
   });
+  revalidateCatalog();
   return NextResponse.json(updated);
 }

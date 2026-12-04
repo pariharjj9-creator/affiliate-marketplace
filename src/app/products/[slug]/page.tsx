@@ -12,6 +12,7 @@ import TrackProductView from '@/components/TrackProductView';
 import RecentlyViewedRail from '@/components/RecentlyViewedRail';
 import { isDemoProduct } from '@/lib/utils';
 import AppImage from '@/components/AppImage';
+import { siteUrl } from '@/lib/site';
 
 async function getProductData(slug: string) {
   const product = await prisma.product.findUnique({
@@ -83,7 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
-  const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const BASE = siteUrl();
   const url = `${BASE}/products/${data.product.slug}`;
   const image = data.product.images[0]?.url
     ? data.product.images[0].url.startsWith('http')
@@ -113,7 +114,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   }
 
   const { product, relatedProducts, relatedPins } = data;
-  const productUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/products/${product.slug}`;
+  const productUrl = `${siteUrl()}/products/${product.slug}`;
   const highlights = Array.isArray(product.highlights) ? product.highlights : [];
   const sizes = Array.isArray(product.availableSizes) ? product.availableSizes : [];
   const colors = Array.isArray(product.availableColors) ? product.availableColors : [];
@@ -126,11 +127,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     '@type': 'Product',
     name: product.name,
     description: product.shortDescription || product.fullDescription || undefined,
-    image: product.images.map((i) => i.url.startsWith('http') ? i.url : `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}${i.url}`),
+    image: product.images.map((i) => i.url.startsWith('http') ? i.url : `${siteUrl()}${i.url}`),
     brand: { '@type': 'Brand', name: product.platform.name },
     offers: {
       '@type': 'Offer',
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/products/${product.slug}`,
+      url: `${siteUrl()}/products/${product.slug}`,
       priceCurrency: product.currency || 'INR',
       price: Number(product.currentPrice),
       availability: 'https://schema.org/InStock',
@@ -142,8 +143,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000' },
-      { '@type': 'ListItem', position: 2, name: product.platform.name, item: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/${product.platform.slug}` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl() },
+      { '@type': 'ListItem', position: 2, name: product.platform.name, item: `${siteUrl()}/${product.platform.slug}` },
       { '@type': 'ListItem', position: 3, name: product.name, item: productUrl },
     ],
   };
@@ -389,7 +390,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <Link key={pin.id} href={`/pinterest/${pin.slug}`} className="group">
                   <div className="aspect-[3/4] bg-[#E9DED2]/40 rounded-2xl overflow-hidden border border-[#E9DED2]/50">
                     {pin.images[0] && (
-                      <AppImage src={pin.images[0].url} alt={pin.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="100vw" />
+                      <AppImage src={pin.images[0].url} alt={pin.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"  fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                     )}
                   </div>
                   <h3 className="font-semibold text-sm text-[#252525] mt-2 line-clamp-2 group-hover:text-[#E60023] transition-colors">{pin.title}</h3>

@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { revalidateCatalog } from '@/lib/cache';
 
 export async function POST(
   request: NextRequest,
@@ -11,6 +12,7 @@ export async function POST(
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
+      revalidateCatalog();
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -24,6 +26,7 @@ export async function POST(
     });
 
     if (!originalProduct) {
+      revalidateCatalog();
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
@@ -73,9 +76,12 @@ export async function POST(
       },
     });
 
+    revalidateCatalog();
+
     return NextResponse.json(duplicate, { status: 201 });
   } catch (error) {
     console.error('Failed to duplicate product:', error);
+    revalidateCatalog();
     return NextResponse.json(
       { error: 'Failed to duplicate product' },
       { status: 500 }

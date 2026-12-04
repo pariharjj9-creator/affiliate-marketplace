@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { revalidateCatalog } from '@/lib/cache';
 
 export async function GET() {
   try {
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
+      revalidateCatalog();
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -93,9 +95,12 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    revalidateCatalog();
+
     return NextResponse.json(post, { status: 201 });
   } catch (error) {
     console.error('Failed to create post:', error);
+    revalidateCatalog();
     return NextResponse.json(
       { error: 'Failed to create post' },
       { status: 500 }
