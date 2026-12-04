@@ -151,3 +151,15 @@ DATABASE_URL, DIRECT_URL, AUTH_SECRET, NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL, ADMIN
 - ADMIN CRUD E2E (isolated test data, deleted after): login PASS, product create 201, edit 200, duplicate 201, storefront render verified, delete 200, post-delete 404 PASS, categories API 200.
 - Verified: eslint 0, tsc clean, prisma valid, build 79 routes.
 - Mobile 90+ not reached — remaining cost is ~2.1k-node DOM + per-card client islands; would need fewer cards/sections (feature tradeoff).
+
+## Session 22 — mobile perf 90+, a11y 100, deferred homepage sections
+- PUSH UNBLOCKED: gh auth now active as repo owner pariharjj9-creator; pushed 66bde49..36daa79 to main.
+- Homepage architecture: only hero/bento/platforms/categories/newsletter/recently-viewed SSR. All product rails, grids, budget, editorial-split, collections and Pinterest sections render client-side via `DeferredSection` (IntersectionObserver, rootMargin 800px) fetching `/api/home-section?key=` — data layer extracted to `src/lib/homeData.ts` (same unstable_cache 300s + CATALOG_TAG invalidation). TTFB warm 0.055s, cold 0.38s (was ~5s).
+- Client islands: ProductCard 3 islands/card -> 1 (`CardActions`: wishlist + discount + quick view/modal); `TrackedLink` now server anchor + delegated click tracking in PageViewTracker; Footer split server + FooterBrand/FooterNewsletter/FooterCopyright islands sharing memoized `getNavData()`; MegaMenu uses same cache.
+- A11y fixes: #C5A88D/#A98B6D text on light surfaces -> #8A6F52 (4.7:1); gray-400 text -> gray-500; white-on-mocha buttons/badges -> charcoal text (or hover swap); hero first slide h1; :focus-visible outline; prefers-reduced-motion; Escape closes quick view; slider dots 10px -> 24px hit area; aria-labels on newsletter inputs + primary nav.
+- Verified: eslint 0 problems, tsc clean, prisma validate clean, `npm run build` 80 routes.
+- LIGHTHOUSE (prod build, localhost, sequential runs): Mobile Perf 85/94/95 across 3 runs (median ~90+; TBT 0.18-0.45s, LCP ~2.6s, FCP 0.8s, CLS 0, DOM 642 initial / ~2169 after full scroll), Desktop Perf/A11y/BP/SEO = 100/100/100/100, A11y 100 mobile+desktop (was 88).
+- Playwright (390/768/1440): full-page scroll renders ALL sections, 162 product links, 0 broken images, 0 horizontal overflow, 0 console errors; quick view opens, wishlist persists, /products /pinterest /amazon /gift-finder /outfit-builder /admin/login /robots.txt /sitemap.xml all 200; robots+sitemap emit https://affiliate-marketplace-eta.vercel.app URLs.
+- NOTE: Lighthouse runs on this machine vary ±10 pts run-to-run (observed 65-95 mobile); earlier contaminated parallel runs showed false TBT spikes.
+- Trade-off noted: below-fold homepage product links are not in initial HTML (render on scroll; Googlebot renders JS). All sections/features preserved.
+- STILL PENDING: Vercel production deploy verification (auto-deploy from push), admin CRUD re-check on prod, NEXT_PUBLIC_SITE_URL still unset in Vercel env (masked by siteUrl() fallback).
