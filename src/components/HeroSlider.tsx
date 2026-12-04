@@ -36,14 +36,15 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
         className="flex transition-transform duration-700 ease-in-out"
         style={{ transform: `translateX(-${index * 100}%)` }}
       >
-        {slides.map((slide) => (
+        {slides.map((slide, slideIndex) => (
           <div key={slide.id} className="w-full flex-shrink-0 relative">
             {slide.image && (
               <AppImage
                 src={slide.image}
                 alt={slide.title}
                 className="absolute inset-0 w-full h-full object-cover"
-               fill sizes="100vw" />
+               fill sizes="100vw"
+                priority={slideIndex === 0} />
             )}
             <div className="absolute inset-0 bg-gradient-to-r from-[#252525]/95 via-[#252525]/70 to-[#252525]/30" />
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">

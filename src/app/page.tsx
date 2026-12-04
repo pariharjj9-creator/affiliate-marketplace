@@ -7,7 +7,7 @@ import NewsletterBand from '@/components/NewsletterBand';
 import RecentlyViewedRail from '@/components/RecentlyViewedRail';
 import { prisma } from '@/lib/prisma';
 import { unstable_cache } from 'next/cache';
-import { HOME_CMS_TAG } from '@/lib/cache';
+import { CATALOG_TAG, HOME_CMS_TAG } from '@/lib/cache';
 import { ProductCardData } from '@/components/ProductCard';
 import { ArrowRight, ArrowUpRight, Sparkles, Shirt, Gem } from 'lucide-react';
 import Link from 'next/link';
@@ -70,6 +70,17 @@ async function pooledTasks(tasks: (() => Promise<unknown>)[], limit = 3): Promis
   return results;
 }
 
+// Cache query results across requests (tag-invalidated by admin mutations).
+// Results are round-tripped through JSON so Prisma Decimal/Date values
+// always come back as plain serializable data.
+function cachedQuery<T>(key: string, fn: () => Promise<T>) {
+  return unstable_cache(
+    async () => JSON.parse(JSON.stringify(await fn())) as T,
+    ['home-data', key],
+    { revalidate: 300, tags: [CATALOG_TAG] }
+  );
+}
+
 export default async function HomePage() {
   const homePage = await getHomePageConfig();
 
@@ -104,34 +115,36 @@ export default async function HomePage() {
   type CollectionRows = Prisma.CollectionGetPayload<{ include: { _count: { select: { products: true } } } }>[];
 
   const tasks: [string, () => Promise<unknown>][] = [];
-  const add = <T,>(key: string, fn: () => Promise<T>, ...sections: string[]) => {
-    if (sections.some((sec) => enabled(sec))) tasks.push([key, fn as () => Promise<unknown>]);
+  const add = <T,>(key: string, fn: () => Promise<T>, cacheKey: string | null, ...sections: string[]) => {
+    if (!sections.some((sec) => enabled(sec))) return;
+    const run = cacheKey ? cachedQuery(cacheKey, fn) : fn;
+    tasks.push([key, run as () => Promise<unknown>]);
   };
 
-  add('banners', () => prisma.banner.findMany({ where: { isActive: true, location: { in: ['home-hero', 'hero', 'homepage', 'promo'] } }, orderBy: { displayOrder: 'asc' } }), 'hero');
-  add('platforms', () => prisma.platform.findMany({ where: { isActive: true }, orderBy: { displayOrder: 'asc' }, take: 8 }), 'platforms', 'platform-grid', 'shop-by-platform');
-  add('categories', () => prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { displayOrder: 'asc' }, take: 12 }), 'categories', 'category-grid', 'shop-by-category');
-  add('trending', () => products({ isTrending: true }, 10), 'trending');
-  add('newArrivals', () => products({ isNewArrival: true }, 8, [{ createdAt: 'desc' }]), 'new-arrivals');
-  add('deals', () => products({ isBestDeal: true }, 10, [{ discount: 'desc' }, { displayPriority: 'desc' }]), 'deals');
-  add('budget499', () => products({ currentPrice: { lte: 499 } }, 10, [{ discount: 'desc' }]), 'budget', 'budget-finds', 'shop-under');
-  add('mens', () => products(catQ('mens-fashion'), 10), 'mens', 'editorial-split', 'shop-the-look', 'build-your-outfit');
-  add('womens', () => products(catQ('womens-fashion'), 10), 'womens', 'editorial-split', 'shop-the-look', 'build-your-outfit');
-  add('korean', () => products(catQ(['korean-fashion', 'k-fashion', 'korean']), 8), 'korean');
-  add('oldMoney', () => products(catQ(['old-money', 'old-money-style', 'oldmoney']), 8), 'old-money');
-  add('genZ', () => products(catQ(['gen-z', 'genz', 'y2k']), 8), 'gen-z');
-  add('streetwear', () => products(catQ(['streetwear', 'street-style']), 8), 'streetwear');
-  add('ethnic', () => products(catQ(['ethnic', 'ethnic-wear', 'ethnic-fashion']), 8), 'ethnic');
-  add('electronics', () => products(catQ('electronics'), 10), 'electronics');
-  add('beauty', () => products(catQ(['beauty-personal-care', 'beauty']), 10), 'beauty');
-  add('footwear', () => products(catQ('footwear'), 10), 'footwear');
-  add('watches', () => products(catQ(['accessories', 'watches']), 8), 'watches');
-  add('home', () => products(catQ('home-kitchen'), 8), 'home');
-  add('fitness', () => products(catQ('sports-fitness'), 8), 'fitness');
-  add('travel', () => products(catQ('travel-accessories'), 8), 'travel');
-  add('couple', () => products(catQ(['couple', 'couples']), 6), 'couple');
-  add('pinterestPosts', () => prisma.inspirationPost.findMany({ where: { isActive: true }, include: { images: { orderBy: { order: 'asc' }, take: 1 } }, orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }], take: 6 }), 'pinterest', 'pinterest-inspired', 'pinterest-inspired-looks');
-  add('collections', () => prisma.collection.findMany({ where: { isActive: true }, include: { _count: { select: { products: true } } }, orderBy: { displayOrder: 'asc' }, take: 8 }), 'collections', 'curated-collections');
+  add('banners', () => prisma.banner.findMany({ where: { isActive: true, location: { in: ['home-hero', 'hero', 'homepage', 'promo'] } }, orderBy: { displayOrder: 'asc' } }), 'banners', 'hero');
+  add('platforms', () => prisma.platform.findMany({ where: { isActive: true }, orderBy: { displayOrder: 'asc' }, take: 8 }), 'platforms', 'platforms', 'platform-grid', 'shop-by-platform');
+  add('categories', () => prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { displayOrder: 'asc' }, take: 12 }), 'categories', 'categories', 'category-grid', 'shop-by-category');
+  add('trending', () => products({ isTrending: true }, 6), 'trending', 'trending');
+  add('newArrivals', () => products({ isNewArrival: true }, 6, [{ createdAt: 'desc' }]), 'new-arrivals', 'new-arrivals');
+  add('deals', () => products({ isBestDeal: true }, 6, [{ discount: 'desc' }, { displayPriority: 'desc' }]), 'deals', 'deals');
+  add('budget499', () => products({ currentPrice: { lte: 499 } }, 6, [{ discount: 'desc' }]), 'budget', 'budget', 'budget-finds', 'shop-under');
+  add('mens', () => products(catQ('mens-fashion'), 6), 'mens', 'mens', 'editorial-split', 'shop-the-look', 'build-your-outfit');
+  add('womens', () => products(catQ('womens-fashion'), 6), 'womens', 'womens', 'editorial-split', 'shop-the-look', 'build-your-outfit');
+  add('korean', () => products(catQ(['korean-fashion', 'k-fashion', 'korean']), 4), 'korean', 'korean');
+  add('oldMoney', () => products(catQ(['old-money', 'old-money-style', 'oldmoney']), 4), 'old-money', 'old-money');
+  add('genZ', () => products(catQ(['gen-z', 'genz', 'y2k']), 4), 'gen-z', 'gen-z');
+  add('streetwear', () => products(catQ(['streetwear', 'street-style']), 4), 'streetwear', 'streetwear');
+  add('ethnic', () => products(catQ(['ethnic', 'ethnic-wear', 'ethnic-fashion']), 4), 'ethnic', 'ethnic');
+  add('electronics', () => products(catQ('electronics'), 6), 'electronics', 'electronics');
+  add('beauty', () => products(catQ(['beauty-personal-care', 'beauty']), 6), 'beauty', 'beauty');
+  add('footwear', () => products(catQ('footwear'), 6), 'footwear', 'footwear');
+  add('watches', () => products(catQ(['accessories', 'watches']), 4), 'watches', 'watches');
+  add('home', () => products(catQ('home-kitchen'), 4), 'home', 'home');
+  add('fitness', () => products(catQ('sports-fitness'), 4), 'fitness', 'fitness');
+  add('travel', () => products(catQ('travel-accessories'), 4), 'travel', 'travel');
+  add('couple', () => products(catQ(['couple', 'couples']), 4), 'couple', 'couple');
+  add('pinterestPosts', () => prisma.inspirationPost.findMany({ where: { isActive: true }, include: { images: { orderBy: { order: 'asc' }, take: 1 } }, orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'desc' }], take: 6 }), 'pinterest-posts', 'pinterest', 'pinterest-inspired', 'pinterest-inspired-looks');
+  add('collections', () => prisma.collection.findMany({ where: { isActive: true }, include: { _count: { select: { products: true } } }, orderBy: { displayOrder: 'asc' }, take: 8 }), 'collections', 'collections', 'curated-collections');
 
   const settled = await pooledTasks(tasks.map(([, fn]) => fn));
   const data: Record<string, unknown> = {};

@@ -4,6 +4,7 @@ export interface ListingParams {
   q?: string;
   platform?: string;   // platform slug
   category?: string;   // category slug
+  cat?: string;         // pinterest pin category
   subcategory?: string;
   minPrice?: string;
   maxPrice?: string;

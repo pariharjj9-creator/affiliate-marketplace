@@ -141,3 +141,13 @@ DATABASE_URL, DIRECT_URL, AUTH_SECRET, NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL, ADMIN
 - Image `sizes` refined on product cards/pin grids (was blanket 100vw).
 - Verified: eslint 0 problems, tsc clean, prisma validate clean, `npm run build` 79 routes (all DB pages ƒ dynamic), prod server smoke: / 200, sections SSR'd, JSON-LD present.
 - NOT done: push still blocked (GitHub READ-only), Vercel env NEXT_PUBLIC_SITE_URL still unset (helper now masks it), mobile DOM reduction deferred (requires section/product-count tradeoff).
+
+## Session 21 — homepage perf + Pinterest pagination + admin CRUD E2E
+- Homepage: all 24 section queries now wrapped in `unstable_cache` (300s, tag 'catalog', JSON-roundtripped for safe serialization); card counts reduced to 4–6 per section (was 8–10); sections keep View-all links.
+- Cold start: ~15s → **5.1s first hit, 0.11s warm** (localhost prod server).
+- Pinterest feed paginated: 24/page via `?page=` + existing Pagination component; featured(4)/trending(8) now separate bounded queries.
+- HeroSlider first slide `priority`; loading.tsx skeletons added for /products and /pinterest.
+- LIGHTHOUSE (prod build, localhost): Mobile Perf **74** (was 27; TBT 21s→0.8s, LCP 9.2→3.2s, DOM 3055→2118); Desktop Perf **99** (was 87). A11y 88, BP 100, SEO 100 both.
+- ADMIN CRUD E2E (isolated test data, deleted after): login PASS, product create 201, edit 200, duplicate 201, storefront render verified, delete 200, post-delete 404 PASS, categories API 200.
+- Verified: eslint 0, tsc clean, prisma valid, build 79 routes.
+- Mobile 90+ not reached — remaining cost is ~2.1k-node DOM + per-card client islands; would need fewer cards/sections (feature tradeoff).

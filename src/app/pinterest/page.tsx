@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { Search, Sparkles, Flame, LayoutGrid } from 'lucide-react';
 import Link from 'next/link';
 import MasonryGrid from '@/components/MasonryGrid';
+import Pagination from '@/components/Pagination';
 import type { Prisma } from '@prisma/client';
 import AppImage from '@/components/AppImage';
 
@@ -26,23 +27,41 @@ const postInclude = {
 
 type PostWithRelations = Prisma.InspirationPostGetPayload<{ include: typeof postInclude }>;
 
-async function getPinterestData(cat?: string, q?: string) {
-  const where: Prisma.InspirationPostWhereInput = { isActive: true };
-  if (cat) where.pinCategory = cat;
+const FEED_PAGE_SIZE = 24;
+const postOrder = [{ isFeatured: 'desc' as const }, { isTrending: 'desc' as const }, { displayOrder: 'desc' as const }, { createdAt: 'desc' as const }];
+
+async function getPinterestData(cat?: string, q?: string, page = 1) {
+  const baseWhere: Prisma.InspirationPostWhereInput = { isActive: true };
+  if (cat) baseWhere.pinCategory = cat;
   if (q) {
-    where.OR = [
+    baseWhere.OR = [
       { title: { contains: q, mode: 'insensitive' } },
       { description: { contains: q, mode: 'insensitive' } },
     ];
   }
+  const feedWhere: Prisma.InspirationPostWhereInput = { ...baseWhere, isFeatured: false };
 
-  const [posts, collections, allCategories, pageConfig] = await Promise.all([
+  const [featured, trending, feed, feedTotal, collections, allCategories, pageConfig] = await Promise.all([
     prisma.inspirationPost.findMany({
-      where,
+      where: { ...baseWhere, isFeatured: true },
       include: postInclude,
-      orderBy: [{ isFeatured: 'desc' }, { isTrending: 'desc' }, { displayOrder: 'desc' }, { createdAt: 'desc' }],
-      take: 60,
+      orderBy: postOrder,
+      take: 4,
     }),
+    prisma.inspirationPost.findMany({
+      where: { ...baseWhere, isFeatured: false, isTrending: true },
+      include: postInclude,
+      orderBy: postOrder,
+      take: 8,
+    }),
+    prisma.inspirationPost.findMany({
+      where: feedWhere,
+      include: postInclude,
+      orderBy: postOrder,
+      skip: (page - 1) * FEED_PAGE_SIZE,
+      take: FEED_PAGE_SIZE,
+    }),
+    prisma.inspirationPost.count({ where: feedWhere }),
     prisma.inspirationCollection.findMany({
       where: { isActive: true },
       orderBy: { displayOrder: 'asc' },
@@ -57,7 +76,10 @@ async function getPinterestData(cat?: string, q?: string) {
   ]);
 
   return {
-    posts,
+    featured,
+    trending,
+    feed,
+    feedTotal,
     collections,
     categories: allCategories.map((c) => c.pinCategory).filter(Boolean) as string[],
     pageSections: ((pageConfig?.sections ?? (pageConfig?.layoutConfig as { sections?: unknown[] } | null)?.sections) as unknown[]) || [],
@@ -73,9 +95,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-export default async function PinterestPage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
-  const { q, cat } = await searchParams;
-  const { posts, collections, categories, pageSections } = await getPinterestData(cat, q?.trim() || undefined);
+export default async function PinterestPage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; page?: string }> }) {
+  const { q, cat, page: pageParam } = await searchParams;
+  const page = Math.max(1, parseInt(pageParam || '1', 10) || 1);
+  const { featured, trending, feed, feedTotal, collections, categories, pageSections } = await getPinterestData(cat, q?.trim() || undefined, page);
 
   // CMS-driven section ordering & visibility (admin page builder, slug 'pinterest')
   const DEFAULT_ORDER = ['hero', 'categories', 'featured', 'trending', 'feed'];
@@ -92,9 +115,7 @@ export default async function PinterestPage({ searchParams }: { searchParams: Pr
     ? [...cmsSections.map((s) => s.type), ...DEFAULT_ORDER.filter((t) => !cmsSections.some((s) => s.type === t))]
     : DEFAULT_ORDER;
 
-  const featured = posts.filter((p) => p.isFeatured).slice(0, 4);
-  const trending = posts.filter((p) => p.isTrending && !p.isFeatured).slice(0, 8);
-  const feed = posts.filter((p) => !p.isFeatured);
+
 
   const toCard = (p: PostWithRelations) => ({
     ...p,
@@ -186,7 +207,7 @@ export default async function PinterestPage({ searchParams }: { searchParams: Pr
         <div className="bg-[#E60023]/5 border-b border-[#E60023]/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
             <p className="text-sm text-[#252525]">
-              {posts.length} pin{posts.length === 1 ? '' : 's'} {q ? <>for &ldquo;{q}&rdquo;</> : null} {cat ? <>in {cat}</> : null}
+              {feedTotal} pin{feedTotal === 1 ? '' : 's'} {q ? <>for &ldquo;{q}&rdquo;</> : null} {cat ? <>in {cat}</> : null}
             </p>
             <Link href="/pinterest" className="text-sm font-medium text-[#E60023] hover:underline">Clear filters</Link>
           </div>
@@ -251,8 +272,11 @@ export default async function PinterestPage({ searchParams }: { searchParams: Pr
               </h2>
             </div>
             {feed.length > 0 ? (
+              <>
               <MasonryGrid posts={feed.map(toCard)} />
-            ) : posts.length > 0 ? null : (
+              <Pagination basePath="/pinterest" params={{ q: q || undefined, cat: cat || undefined }} page={page} totalPages={Math.ceil(feedTotal / FEED_PAGE_SIZE)} total={feedTotal} />
+              </>
+            ) : feedTotal > 0 ? null : (
               <div className="text-center py-16 bg-white rounded-2xl border border-[#E9DED2]/60">
                 <p className="text-gray-500">No pins found yet. Check back soon!</p>
               </div>
